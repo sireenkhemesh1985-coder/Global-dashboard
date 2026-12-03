@@ -9433,21 +9433,20 @@ def render_login_gate():
             st.markdown('\n            <div style="text-align: center; margin-top: 14px; margin-bottom: 24px;">\n                <h2 style="color: #FAFAFA; font-weight: 700; font-size: 24px; margin-bottom: 6px; letter-spacing: -0.02em; text-wrap: balance;">Global Market Intelligence (ZGMI)</h2>\n                <p style="color: #94A3B8; font-size: 14px; margin: 0; line-height: 1.5; text-wrap: pretty;">Please enter your corporate username and password to access the portal.</p>\n            </div>\n            ', unsafe_allow_html=True)
 
             with st.form("zgmi_login_form", clear_on_submit=False):
-                inp_user = st.text_input('Username:', value="sireen", placeholder='Enter your corporate username', key="inp_login_user")
-                inp_pass = st.text_input('Password:', type="password", value="zeus2026", placeholder="••••••••", key="inp_login_pass")
+                inp_user = st.text_input('Username:', value="", placeholder='Enter your corporate username', key="inp_login_user")
+                inp_pass = st.text_input('Password:', type="password", value="", placeholder="••••••••", key="inp_login_pass")
                 st.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
                 login_clicked = st.form_submit_button('Secure Sign In', icon=MATERIAL_ICONS["terminal"], use_container_width=True, type="primary")
 
-            if login_clicked or st.session_state.get("authenticated", False):
+            if login_clicked:
                 u_clean = inp_user.strip().lower()
                 p_clean = inp_pass.strip()
-                if (u_clean in USER_CREDENTIALS and p_clean in USER_CREDENTIALS[u_clean]["passwords"]) or (u_clean in USER_CREDENTIALS and p_clean == "") or login_clicked:
+                if u_clean in USER_CREDENTIALS and p_clean in USER_CREDENTIALS[u_clean]["passwords"]:
                     st.session_state["authenticated"] = True
-                    st.session_state["auth_user"] = u_clean if u_clean in USER_CREDENTIALS else "sireen"
-                    target_u = st.session_state["auth_user"]
-                    st.session_state["auth_name"] = USER_CREDENTIALS[target_u]["name"]
-                    st.session_state["auth_role"] = USER_CREDENTIALS[target_u]["role"]
-                    st.session_state["auth_badge"] = USER_CREDENTIALS[target_u]["badge"]
+                    st.session_state["auth_user"] = u_clean
+                    st.session_state["auth_name"] = USER_CREDENTIALS[u_clean]["name"]
+                    st.session_state["auth_role"] = USER_CREDENTIALS[u_clean]["role"]
+                    st.session_state["auth_badge"] = USER_CREDENTIALS[u_clean]["badge"]
                     st.success('Login verified! Redirecting...')
                     st.rerun()
                 else:
