@@ -9968,7 +9968,7 @@ Your Mission:
             from google import genai
             client = genai.Client(api_key=api_key)
             resp = client.models.generate_content(
-                model='gemini-2.5-flash',
+                model='gemini-3.5-flash-lite',
                 contents=full_query,
                 config=genai.types.GenerateContentConfig(
                     system_instruction=system_prompt,
@@ -9980,7 +9980,7 @@ Your Mission:
         except Exception:
             try:
                 genai.configure(api_key=api_key)
-                m_leg = genai.GenerativeModel('gemini-2.5-flash', system_instruction=system_prompt)
+                m_leg = genai.GenerativeModel('gemini-3.5-flash-lite', system_instruction=system_prompt)
                 r_leg = m_leg.generate_content(full_query)
                 if r_leg and r_leg.text:
                     return sanitize_ui_text(r_leg.text.strip())
@@ -10389,7 +10389,7 @@ def render_zeus_ai_chat_interface(key_suffix="", page_context=None, show_sdc_bri
 
     has_api_key = bool(get_gemini_api_key() or st.session_state.get("custom_gemini_api_key"))
     engine_badge = (
-        "🟢 LIVE AI: Gemini 2.5 Flash"
+        "🟢 LIVE AI: Gemini 3.5 Flash"
         if has_api_key
         else "🟡 OFFLINE ANALYST · Add API Key below for Live LLM"
     )
@@ -10620,7 +10620,7 @@ def render_zeus_ai_chat_interface(key_suffix="", page_context=None, show_sdc_bri
         )
     with c_act3:
         with st.popover("⚙ AI Engine (API Key)"):
-            st.markdown("<b>Live Google Gemini 2.5 Flash Integration</b>", unsafe_allow_html=True)
+            st.markdown("<b>Live Google Gemini 3.5 Flash Integration</b>", unsafe_allow_html=True)
             st.caption("Paste a free Gemini API key (from aistudio.google.com/apikey) to unlock full multi-turn executive AI reasoning. Saved locally to .streamlit/secrets.toml (gitignored).")
             user_key_input = st.text_input("GEMINI_API_KEY:", type="password", value=st.session_state.get("custom_gemini_api_key", ""), key=f"inp_key_{key_suffix}")
             if st.button("Save & Connect", key=f"btn_save_key_{key_suffix}"):
@@ -10633,7 +10633,7 @@ def render_zeus_ai_chat_interface(key_suffix="", page_context=None, show_sdc_bri
                             sf.write(f'GEMINI_API_KEY = "{clean_k}"\n')
                     except Exception:
                         pass
-                    st.success("Live Gemini 2.5 AI connected & saved!")
+                    st.success("Live Gemini 3.5 AI connected & saved!")
                     st.rerun()
                 else:
                     st.session_state.pop("custom_gemini_api_key", None)
@@ -18762,7 +18762,7 @@ def render_risk_scenario_simulator_view():
                     Write your report entirely in English, professionally, in bullet points, with 3 concrete risk-mitigation actions. Strictly do not use any Unicode emojis or decorative symbols.
                     """
                     response = client.models.generate_content(
-                        model='gemini-2.5-flash',
+                        model='gemini-3.5-flash-lite',
                         contents=risk_prompt,
                     )
                     ai_risk_text = sanitize_ui_text(response.text)
@@ -22100,7 +22100,7 @@ elif active_view in ['2026 Q4 & 2027 Sales Projection', '✦ Biointelligence Sal
                     (An official executive letter addressed to the General Manager or Chief Embryologist of the relevant entity, constructively and persuasively addressing the point raised by the specialist) — Do not use any emojis or decorative symbols.
                     """
                     response = client.models.generate_content(
-                        model='gemini-2.5-flash',
+                        model='gemini-3.5-flash-lite',
                         contents=prompt,
                     )
                     gen_txt = sanitize_ui_text(response.text)
@@ -26514,7 +26514,7 @@ SUBJECT: [Subject line]
 BODY:
 [Salutation and letter body]
 """
-                                        g_resp = g_client.models.generate_content(model='gemini-2.5-flash', contents=prompt)
+                                        g_resp = g_client.models.generate_content(model='gemini-3.5-flash-lite', contents=prompt)
                                         g_txt = sanitize_ui_text(g_resp.text)
                                         if "SUBJECT:" in g_txt and "BODY:" in g_txt:
                                             p_parts = g_txt.split("BODY:")
