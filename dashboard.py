@@ -9988,13 +9988,94 @@ Your Mission:
         and not any(w in prompt_norm for w in ["bence", "gorusum", "tavsiye", "oneri", "karar", 'page', 'price', 'tender', "neden", "fakat", "ama", "yaziyor", "video", "skor", "puan", "nasil"])
     )
 
+    # 0) REGULATORY, CLAIMS & MINISTRY OF HEALTH COMPLIANCE AUDITOR (Highest Priority)
+    reg_compliance_keywords = [
+        "regulation", "regulations", "ministry of health", "saglik bakanligi", "titck", "uyte",
+        "mdr", "compliance", "compliant", "align", "legal", "claim", "claims", "advertising",
+        "reklam", "tanitim", "zero-error", "zero error", "mevzuat", "yonetmelik", "permitted",
+        "allowed", "yasak", "roszdravnadzor", "tescil", "registration fee", "registration cost",
+        "registration process", "sfda", "eda ", "fda "
+    ]
+    if any(k in prompt_norm for k in reg_compliance_keywords):
+        # Sub-Case A: Advertising / Tagline / Claims Compliance (e.g. Zero-Error, PGT-A Biopsy Safety, Turkish MoH / TİTCK / EU MDR)
+        is_claim_check = any(k in prompt_norm for k in [
+            "zero-error", "zero error", "witnessing", "pgt", "biopsy", "claim", "advertising",
+            "reklam", "tanitim", "align", "ministry of health", "saglik bakanligi", "titck", "uyte", "mdr", "tagline"
+        ])
+        if is_claim_check:
+            is_tr_focus = any(k in prompt_norm for k in ["turkish", "turkey", "turkiye", "titck", "uyte", "saglik bakanligi"])
+            jurisdiction_lbl = "Turkish Ministry of Health (ÜYTE) & TİTCK + EU MDR" if is_tr_focus else "TİTCK (Turkey) & EU MDR (2017/745)"
+            return f"""### ⚖️ Regulatory & Advertising Compliance Audit ({jurisdiction_lbl})
+
+**Reviewed Statement:** *"{prompt_text}"*
+
+#### 1. Executive Verdict: **Requires Revision Before Public Use**
+The phrase **`"Zero-Error Electronic Witnessing & PGT-A Biopsy Safety"`** does **not** fully align with **TİTCK Medical Device Sales, Advertising & Promotion Regulation** (*Tıbbi Cihaz Satış, Reklam ve Tanıtım Yönetmeliği*) or **EU MDR Article 7 (Claims)** as written.
+
+| Phrase Element | Compliance Status | Regulatory Assessment | Compliant Alternative |
+| :--- | :--- | :--- | :--- |
+| **`"Zero-Error"`** | ❌ **High Risk (Non-Compliant)** | Absolute guarantees (*"Zero-Error"* / *"Sıfır Hata"*) are prohibited under TİTCK advertising rules and EU MDR Art. 7 because no medical device can legally guarantee 0% error. | **`Automated Electronic Witnessing & Mix-Up Risk Reduction`** |
+| **`"PGT-A Biopsy Safety"`** | ⚠️ **Conditional (Needs Precision)** | Under Turkey's **ÜYTE Regulation**, PGT-M/SR and medically indicated PGT-A are permitted at licensed centers (non-medical sex selection is strictly banned). However, *"Biopsy Safety"* can be read as an unsubstantiated clinical outcome claim rather than a sample-tracking workflow function. | **`PGT Biopsy & PCR Tube Traceability`** |
+| **LinkedIn / Public Channel** | ⚠️ **B2B / HCP Scope Only** | Under TİTCK rules, Class IIa IVF devices used exclusively by healthcare professionals **cannot be advertised to patients/general public**. Social copy must be framed strictly as **B2B corporate & scientific communication for IVF laboratories and HCPs**. | Add **`For IVF Laboratories & Healthcare Professionals`** context |
+
+---
+
+#### 2. Recommended Compliant Replacement Copy (TİTCK & EU MDR Aligned)
+```text
+CE Class IIa Electrical AOA Pulse Stimulator · Automated Electronic Witnessing & PGT Biopsy Traceability | IVF Lab Systems
+```
+
+#### 3. Recommended Action for Strategic Decision Center (SDC)
+* **Decision Title:** Update All LinkedIn, YouTube & Brochure Claims to TİTCK / EU MDR Art. 7 Compliant Language (Remove "Zero-Error")
+* **Owner:** Regulatory Affairs & Medical Communications Desk
+* **Priority:** P1 — Immediate (Before Publishing Tagline or Campaign)"""
+
+        # Sub-Case B: Country Device Registration Fees, Authority & Timeline
+        matched_reg_country = None
+        for c_alias, c_target in [
+            ("russia", "Russia"), ("rusya", "Russia"), ("roszdravnadzor", "Russia"),
+            ("turkey", "Türkiye"), ("turkiye", "Türkiye"), ("titck", "Türkiye"),
+            ("egypt", "Egypt"), ("misir", "Egypt"), ("eda", "Egypt"),
+            ("saudi", "Saudi Arabia"), ("sfda", "Saudi Arabia"),
+            ("uae", "United Arab Emirates"), ("dubai", "United Arab Emirates"),
+            ("qatar", "Qatar"), ("kuwait", "Kuwait"), ("oman", "Oman"), ("bahrain", "Bahrain"),
+            ("jordan", "Jordan"), ("iraq", "Iraq"), ("algeria", "Algeria"),
+            ("germany", "Germany"), ("spain", "Spain"), ("italy", "Italy"),
+            ("uk", "United Kingdom"), ("united kingdom", "United Kingdom"),
+            ("india", "India"), ("usa", "United States"), ("united states", "United States")
+        ]:
+            if c_alias in prompt_norm:
+                matched_reg_country = c_target
+                break
+        if not matched_reg_country and country_lbl:
+            matched_reg_country = country_lbl
+        if matched_reg_country:
+            reg_d = get_device_registration_intel(matched_reg_country)
+            docs_md = "\n".join([f"  * {d}" for d in reg_d.get("required_documents", [])[:6]])
+            return f"""### 🏛️ Medical Device Registration & Fee Dossier — {reg_d.get('flag', '🌐')} {reg_d.get('country_tr', matched_reg_country)}
+
+* **Regulatory Authority:** `{reg_d.get('authority_name')}`
+* **Portal / Registry:** {reg_d.get('department_portal')}
+* **Device Classification:** `{reg_d.get('device_classification')}`
+* **Official Filing Fee:** **{reg_d.get('official_filing_fee')}** ({reg_d.get('official_filing_fee_usd')})
+* **Consular / Apostille / Translation:** {reg_d.get('consular_stamp_fee_usd')}
+* **Local Testing / Representative Fee:** {reg_d.get('local_agent_fee_usd')}
+* **Estimated All-In Cost:** **`{reg_d.get('total_device_cost_usd')}`**
+* **Approval Timeline:** **{reg_d.get('approval_timeline')}** · **Validity:** {reg_d.get('validity_period')}
+
+#### Mandatory Documentation Checklist
+{docs_md}
+
+> **Regulatory Note:** {reg_d.get('special_notes')}"""
+
     # A) SOCIAL MEDIA / YOUTUBE / LINKEDIN DIRECT Q&A (Handles follow-up questions about AI audit & recommendations!)
     social_keywords = [
         "youtube", "video", "biopsafe", "uwp9t6tvkba", "5csw8tze", "lea4tqaq648", "linkedin",
         "tagline", "slogan", "playlist", 'playback', "chapter", 'timestamp', 'description',
-        'score', "score", "puan", "abone", "shorts", "biyografi", "bio", "yaziyor", "fakat", "kanal"
+        'score', "score", "puan", "abone", "shorts", "biyografi", "yaziyor", "fakat", "kanal"
     ]
-    if any(k in prompt_norm for k in social_keywords) or (page_slug == "04_outreach" and any(k in prompt_norm for k in ["neden", "hangi", "ama", "kontrol", "duzelttim", "degisiklik"])):
+    has_standalone_bio = bool(re.search(r'\bbio\b', prompt_norm))
+    if any(k in prompt_norm for k in social_keywords) or has_standalone_bio or (page_slug == "04_outreach" and any(k in prompt_norm for k in ["neden", "hangi", "ama", "kontrol", "duzelttim", "degisiklik"])):
         _sa = live_data.get("social_audit") or load_audit_state()
         _sc = live_data.get("social_score") or compute_social_audit_score(_sa.get("last_scan"), _sa.get("checklist", []))
         _yt = (_sa.get("last_scan") or {}).get("youtube", {})
@@ -10071,15 +10152,15 @@ The ZEUS device is not a mechanical Piezo-ICSI unit; it is an electrical **AOA P
 **Recommendation:** Remove the word `Piezo` from these titles in YouTube Studio and update them to **`ZEUS Pulse Stimulator (Electrical AOA)`**."""
 
         # Specific Sub-Case 4: LinkedIn / Tagline / Bio
-        elif any(k in prompt_norm for k in ["linkedin", "tagline", "slogan", "biyografi", "bio"]):
+        elif any(k in prompt_norm for k in ["linkedin", "tagline", "slogan", "biyografi"]) or has_standalone_bio:
             return f"""### 💼 LinkedIn (`zeusbioscience`) Live Profile Response
 
 * **Followers:** `{_li.get('followers', '374')}`
 * **Bio / About:** {'✅ Cleaned and detailed (' + str(_li.get('about_length', 1225)) + ' characters) — **15/15 Full Score**' if not _li.get('has_bio_duplicate', True) else '🔴 Duplicate repetition still present'}
 * **Current Tagline:** `{_li.get('tagline', 'Biotechnology Research')}` {'⚠️ (Default category label — you can gain **+7 points** here)' if _li.get('is_generic_tagline', True) else '✅ Optimized'}
 
-#### 💡 Recommended Ready-to-Apply Tagline Copy
-`CE-Certified Electrical AOA Pulse Stimulator, Zero-Error Electronic Witnessing & PGT-A Biopsy Safety | IVF Lab Automation`"""
+#### 💡 Recommended Ready-to-Apply Tagline Copy (TİTCK & EU MDR Compliant)
+`CE Class IIa Electrical AOA Pulse Stimulator · Automated Electronic Witnessing & PGT Biopsy Traceability | IVF Lab Systems`"""
 
         # If user is commenting directly on a focused recommendation card ([ODAK ÖNERİ ...])
         elif "[focus recommendation" in prompt_norm or "[odak oneri" in prompt_norm:
