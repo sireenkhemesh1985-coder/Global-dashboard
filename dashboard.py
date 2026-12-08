@@ -29,6 +29,13 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+from zeus_reel_studio import (
+    ELEVENLABS_VOICES,
+    ELEVENLABS_MODELS,
+    REEL_PRESETS,
+    synthesize_elevenlabs_tts,
+    render_zeus_reel_mp4,
+)
 from zeus_icons import (
     lucide_icon,
     MATERIAL_ICONS,
@@ -9123,6 +9130,105 @@ def render_social_media_hub():
 
     with tab4:
         st.markdown('\n        <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(125, 168, 223, 0.25); border-radius: 12px; padding: 18px 22px; margin-bottom: 20px;">\n            <div style="display: flex; justify-content: space-between; align-items: center;">\n                <h4 style="margin: 0; color: #7DA8DF; font-size: 16px;">🎬 MedTech Video Scripts & Turkish Ministry of Health Regulatory Guide</h4>\n                <span style="font-size: 11px; background: rgba(125, 168, 223, 0.15); color: #7DA8DF; padding: 3px 10px; border-radius: 12px; font-weight: 700;">7 Production-Ready Scripts</span>\n            </div>\n            <p style="margin: 8px 0 0 0; color: #94A3B8; font-size: 12.5px; line-height: 1.6;">\n                The scripts below are prepared in full compliance with Turkish Ministry of Health and TİTCK regulations (scientific, targeted at physicians/embryologists, free of advertising elements) along with production plans for global B2B markets.\n            </p>\n        </div>\n        ', unsafe_allow_html=True)
+
+        # =========================================================================
+        # ELEVENLABS + 9:16 REELS & VIDEO PRODUCTION STUDIO
+        # =========================================================================
+        with st.expander("ElevenLabs + 9:16 Reels & Video Production Studio (Generate .MP4 + AI Voiceover)", expanded=True):
+            st.caption("Create Safe-Zone compliant 9:16 Instagram Reels / YouTube Shorts or 16:9 LinkedIn Videos with ElevenLabs AI Voiceover and optional microscope imagery.")
+            rs_c1, rs_c2, rs_c3 = st.columns([1.4, 1.0, 1.0])
+            with rs_c1:
+                reel_preset_name = st.selectbox("Select Reel / Video Preset:", list(REEL_PRESETS.keys()), key="reel_preset_sel")
+            with rs_c2:
+                reel_aspect = st.selectbox("Aspect Ratio:", ["9:16 Vertical (Reels / Shorts)", "16:9 Landscape (LinkedIn / YouTube)"], key="reel_aspect_sel")
+            with rs_c3:
+                el_voice_lbl = st.selectbox("ElevenLabs Voice:", list(ELEVENLABS_VOICES.keys()), key="reel_el_voice")
+
+            preset_obj = REEL_PRESETS[reel_preset_name]
+            rs_k1, rs_k2 = st.columns([1.5, 1.0])
+            with rs_k1:
+                env_el_key = os.environ.get("ELEVENLABS_API_KEY", "")
+                el_api_key = st.text_input(
+                    "ElevenLabs API Key (optional for silent captioned video, required for AI voiceover):",
+                    value=st.session_state.get("custom_elevenlabs_key", env_el_key),
+                    type="password",
+                    placeholder="sk_... (ElevenLabs API Key)",
+                    key="inp_elevenlabs_key"
+                )
+                if el_api_key:
+                    st.session_state["custom_elevenlabs_key"] = el_api_key.strip()
+            with rs_k2:
+                el_model_id = st.selectbox("ElevenLabs Model:", ELEVENLABS_MODELS, key="reel_el_model")
+
+            vo_script_txt = st.text_area(
+                "Voiceover Script (Spoken by ElevenLabs):",
+                value=preset_obj["voiceover"],
+                height=88,
+                key=f"reel_vo_txt_{abs(hash(reel_preset_name)) % 10000}"
+            )
+            reel_bg_files = st.file_uploader(
+                "Optional Slide Backgrounds / Microscope Footage Stills (PNG, JPG, WEBP):",
+                type=["png", "jpg", "jpeg", "webp"],
+                accept_multiple_files=True,
+                key="reel_bg_uploader"
+            )
+
+            if st.button("Generate Reel / Video (.MP4 + ElevenLabs Audio)", type="primary", use_container_width=True, key="btn_generate_zeus_reel"):
+                bg_bytes_list = [f_u.getvalue() for f_u in reel_bg_files if f_u.getvalue()] if reel_bg_files else None
+                mp3_bytes = None
+                tts_err = None
+                if el_api_key and el_api_key.strip():
+                    with st.spinner("Synthesizing ElevenLabs studio voiceover..."):
+                        mp3_bytes, tts_err = synthesize_elevenlabs_tts(
+                            vo_script_txt,
+                            el_api_key.strip(),
+                            voice_id=ELEVENLABS_VOICES[el_voice_lbl],
+                            model_id=el_model_id
+                        )
+                    if tts_err:
+                        st.warning(f"ElevenLabs notice ({tts_err}) — generating captioned video without voiceover.")
+                else:
+                    st.info("No ElevenLabs API key entered — generating Safe-Zone captioned MP4 video (add your ELEVENLABS_API_KEY above to include AI voiceover).")
+
+                with st.spinner("Rendering Safe-Zone MP4 video frames..."):
+                    mp4_out, mp3_out, dur_s = render_zeus_reel_mp4(
+                        preset_obj["scenes"],
+                        aspect=reel_aspect,
+                        mp3_bytes=mp3_bytes,
+                        bg_images=bg_bytes_list
+                    )
+                st.session_state["last_generated_reel"] = {"mp4": mp4_out, "mp3": mp3_out, "dur": dur_s}
+                st.success(f"Reel rendered successfully ({dur_s:.1f}s)!")
+
+            last_reel = st.session_state.get("last_generated_reel")
+            if last_reel and last_reel.get("mp4") and os.path.exists(last_reel["mp4"]):
+                rv_c1, rv_c2 = st.columns([1.2, 1.4])
+                with rv_c1:
+                    with open(last_reel["mp4"], "rb") as f_v:
+                        v_bytes = f_v.read()
+                    st.video(v_bytes)
+                with rv_c2:
+                    st.markdown(f"**Rendered Output:** `{os.path.basename(last_reel['mp4'])}` ({last_reel['dur']:.1f}s)")
+                    st.download_button(
+                        "Download MP4 Reel / Video",
+                        data=v_bytes,
+                        file_name=os.path.basename(last_reel["mp4"]),
+                        mime="video/mp4",
+                        use_container_width=True,
+                        key="dl_gen_reel_mp4"
+                    )
+                    if last_reel.get("mp3") and os.path.exists(last_reel["mp3"]):
+                        with open(last_reel["mp3"], "rb") as f_a:
+                            a_bytes = f_a.read()
+                        st.audio(a_bytes, format="audio/mp3")
+                        st.download_button(
+                            "Download ElevenLabs Voiceover (.MP3)",
+                            data=a_bytes,
+                            file_name=os.path.basename(last_reel["mp3"]),
+                            mime="audio/mpeg",
+                            use_container_width=True,
+                            key="dl_gen_reel_mp3"
+                        )
 
         # =========================================================================
         # T.C. SAĞLIK BAKANLIĞI & TİTCK MEVZUAT UYUMLULUK MERKEZİ (CANLI REHBER)
