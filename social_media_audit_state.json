@@ -70,12 +70,12 @@
     }
   ],
   "last_scan": {
-    "scan_time": "2026-11-26 12:03:10",
+    "scan_time": "2026-12-08 20:53:11",
     "youtube": {
       "status": "Online (200 OK)",
       "subscribers": "24",
-      "video_count": 9,
-      "shorts_count": 10,
+      "video_count": 8,
+      "shorts_count": 11,
       "playlists_count": 5,
       "playlist_names": [
         "Start Here: ZEUS IVF Lab Solutions",
@@ -92,8 +92,7 @@
         "Zeus Pulse Stimulator – Complete Overview",
         "Piezo Pulse Stimulator - Electro Liquid Lyophilized Solution Protocol",
         "ZEUS PIEZO ELECTRIC PULSE STIMULATOR: Advanced Oocyte Activation for IVF Success",
-        "Zeus Mismatch Blocker: Zero Error IVF through Total Traceability and Digital Safety",
-        "Preventing IVF Mix-ups: The Digital Guardian for Your Future Family"
+        "Zeus Mismatch Blocker: Zero Error IVF through Total Traceability and Digital Safety"
       ],
       "long_49_title": "Zeus Pulse Stimulator – Complete Overview",
       "long_49_renamed": true,
@@ -156,13 +155,6 @@
           "length_sec": 0,
           "desc_len": 0,
           "url": "https://www.youtube.com/watch?v=TrdkZzqcA9w"
-        },
-        {
-          "id": "wxqiWOD5u8E",
-          "title": "Preventing IVF Mix-ups: The Digital Guardian for Your Future Family",
-          "length_sec": 0,
-          "desc_len": 0,
-          "url": "https://www.youtube.com/watch?v=wxqiWOD5u8E"
         }
       ],
       "has_generic_49min": false,
@@ -178,7 +170,7 @@
     },
     "linkedin": {
       "status": "Online (200 OK)",
-      "followers": "374",
+      "followers": "382",
       "has_bio_duplicate": false,
       "about_length": 1225,
       "about_preview": "Founded in 2020 in Türkiye, ZEUS Bioscience develops innovative medical technologies, advanced automation, and integrated biosafety solutions for Assisted Reproductive Technology, and IVF laboratories. Engineered in collaboration with leading clinical embryolo...",
@@ -189,41 +181,47 @@
       {
         "platform": "YouTube",
         "type": "success",
-        "msg": "Playlists COMPLETE: 5 strategic playlists are live (Start Here: ZEUS IVF Lab Solutions, Embryologist & Clinic Stories - AOA Results & Feedbacks, IVF Witnessing & Mix-up Prevention - ZEUS Mismatch Blocker...)."
+        "msg": "Playlists OK: 5 playlists live (Start Here: ZEUS IVF Lab Solutions, Embryologist & Clinic Stories - AOA Results & Feedbacks, IVF Witnessing & Mix-up Prevention - ZEUS Mismatch Blocker...)."
       },
       {
         "platform": "YouTube",
         "type": "warning",
-        "msg": "49-min video title was updated to 'Zeus Pulse Stimulator – Complete Overview' ✅; however, the description (0 chars) and timestamps (Chapters) are still empty! Adding Description + Chapters will boost your SEO score."
+        "msg": "The 49-min video title has been updated to 'Zeus Pulse Stimulator – Complete Overview' ✅; however, its description (0 chars) and timestamps (Chapters) are still empty! Adding a description and Chapters will boost the SEO score."
       },
       {
         "platform": "YouTube",
         "type": "warning",
-        "msg": "The 1m 59s video (uwp9t6tVkbA) has a 1,917-character BioPSafe description, yet its title still reads generic 'Zeus Bioscience' — rename it to 'Zeus BioPSafe – Embryo Biopsy & PCR Tube Traceability for IVF Labs'."
+        "msg": "The 1m 59s video (uwp9t6tVkbA) has a 1,959-character BioPSafe description, yet its title still appears as generic 'Zeus Bioscience' — should be updated to 'Zeus BioPSafe'."
       },
       {
         "platform": "YouTube",
         "type": "warning",
-        "msg": "Terminology Note: 7 titles/playlists still contain the word 'Piezo' (e.g. 'Piezo Pulse Stimulator - Electro Liquid Lyophilized Sol'). Because ZEUS is an AOA Pulse Stimulator, replacing 'Piezo' with 'Electrical AOA Pulse Stimulator' is recommended."
+        "msg": "Terminology Note: The word 'Piezo' still appears in 7 title(s)/list(s) (e.g., 'Piezo Pulse Stimulator - Electro Liquid Lyophilized Sol'). Since ZEUS is an AOA Pulse Stimulator, removing 'Piezo' references is recommended."
       },
       {
         "platform": "LinkedIn",
         "type": "success",
-        "msg": "LinkedIn About/Bio section has been fixed and updated with complete product coverage (1,225 characters)!"
+        "msg": "LinkedIn About/Bio section fixed and updated with professional product scope (1225 chars)!"
       },
       {
         "platform": "LinkedIn",
         "type": "warning",
-        "msg": "LinkedIn Tagline currently displays the default 'Biotechnology Research'. Switching to an SEO-focused tagline such as 'CE-Certified Electrical AOA & IVF Lab Biosafety' unlocks +7 points."
+        "msg": "LinkedIn Tagline currently appears as default 'Biotechnology Research'. You can gain +7 points with an SEO-focused tagline such as 'CE-Certified Electrical AOA & IVF Lab Biosafety'."
       }
     ],
     "completed_highlights": [
       "YouTube Playlists: 5 strategic playlists created.",
       "49-Min Video Title Updated: 'Zeus Pulse Stimulator – Complete Overview'.",
-      "LinkedIn Bio & About Text Cleaned (Duplicate brand name repetition removed)."
+      "LinkedIn Bio & About Text Cleaned (Duplicate Name Repetition Removed)."
     ]
   },
   "score_history": [
+    {
+      "time": "2026-12-08 20:53:11",
+      "total": 56,
+      "yt": 28,
+      "li": 28
+    },
     {
       "time": "2026-11-26 12:03:10",
       "total": 56,
@@ -243,5 +241,18 @@
       "li": 28
     }
   ],
-  "item_threads": {}
+  "item_threads": {
+    "yt_eval_1": [
+      {
+        "role": "user",
+        "content": "don't include this with the evaluation this video is for our use to have the whole video when needed",
+        "time": "20:56"
+      },
+      {
+        "role": "assistant",
+        "content": "### 📺 Direct Answer: Your Channel Has Two Separate BioPSafe Videos!\n\n**Dear Executive,** you are right — your channel already has the video titled **`Zeus BioPSafe – Embryo Biopsy & PCR Tube Traceability for IVF Labs`** ([`5cSW8Tze_nQ`](https://www.youtube.com/watch?v=5cSW8Tze_nQ)).\n\nHowever, **`uwp9t6tVkbA`** detected in the live scan ([`youtube.com/watch?v=uwp9t6tVkbA`](https://www.youtube.com/watch?v=uwp9t6tVkbA)) is a **different video** (duration: **1 min 59 sec**):\n* This video's **description text** is `1917` characters long and contains *\"Zeus BioPSafe is an embryo biopsy and tubing tracking system...\"*.\n* Yet its **video title on YouTube is still published simply as `\"Zeus Bioscience\"`**!\n\n#### 💡 What Should You Do? (2 Options)\n1. **If this video is a separate short intro/demo video:** Update its title to something like **`ZEUS BioPSafe Walkthrough: Protecting Embryo Biopsy & PCR Traceability`**.\n2. **If it is a duplicate upload of the exact same video `5cSW8Tze_nQ`:** Set `uwp9t6tVkbA` to **Unlisted** or delete it in YouTube Studio so you do not split search algorithm ranking.\n\n*If you wish, you can immediately save this decision as a task from the **Add Decision to Strategic Decision Center** panel below.*",
+        "time": "20:56"
+      }
+    ]
+  }
 }
