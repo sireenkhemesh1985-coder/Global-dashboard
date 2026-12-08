@@ -408,19 +408,31 @@ st.markdown("""
     [data-testid="stSidebar"] [data-testid="stRadio"] > label[data-testid="stWidgetLabel"] {
         display: none !important;
     }
+    [data-testid="stSidebar"] [data-testid="stRadio"] {
+        width: 100% !important;
+    }
     [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] {
         gap: 8px !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
     }
     [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label {
+        width: 100% !important;
+        min-width: 100% !important;
+        min-height: 42px !important;
+        box-sizing: border-box !important;
         background: rgba(18, 28, 43, 0.88) !important;
         border: 1px solid rgba(0, 240, 255, 0.28) !important;
         border-radius: 6px !important;
-        padding: 9px 11px !important;
+        padding: 9px 12px !important;
         margin: 0 !important;
         transition: var(--zg-transition) !important;
         cursor: pointer !important;
         display: flex !important;
         align-items: center !important;
+        justify-content: flex-start !important;
         box-shadow: 0 0 12px rgba(0, 240, 255, 0.08), inset 0 1px 0 rgba(0, 240, 255, 0.12) !important;
     }
     [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label:hover {
