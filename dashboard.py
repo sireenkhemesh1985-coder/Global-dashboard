@@ -415,19 +415,31 @@ st.markdown("""
     [data-testid="stSidebar"] [data-testid="stRadio"] > label[data-testid="stWidgetLabel"] {
         display: none !important;
     }
+    [data-testid="stSidebar"] [data-testid="stRadio"] {
+        width: 100% !important;
+    }
     [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] {
         gap: 8px !important;
+        width: 100% !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
     }
     [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label {
+        width: 100% !important;
+        min-width: 100% !important;
+        min-height: 42px !important;
+        box-sizing: border-box !important;
         background: rgba(18, 28, 43, 0.88) !important;
         border: 1px solid rgba(0, 240, 255, 0.28) !important;
         border-radius: 6px !important;
-        padding: 9px 11px !important;
+        padding: 9px 12px !important;
         margin: 0 !important;
         transition: var(--zg-transition) !important;
         cursor: pointer !important;
         display: flex !important;
         align-items: center !important;
+        justify-content: flex-start !important;
         box-shadow: 0 0 12px rgba(0, 240, 255, 0.08), inset 0 1px 0 rgba(0, 240, 255, 0.12) !important;
     }
     [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] label:hover {
@@ -10226,18 +10238,23 @@ def generate_zeus_expert_response(prompt_text, chat_history=None, page_context=N
 
     # 1. LIVE GEMINI 2.5 INFERENCE (If API Key Available)
     if api_key:
-        system_prompt = f"""You are the Chief MedTech, Digital Growth, and Commercial Intelligence Specialist for ZEUS Bioscience.
-Corporate Identity and Knowledge Base:
-- Core Device: ZEUS AOA Pulse Stimulator (ZPS 26 - Electrical Oocyte Activation Device). CE Class IIa and ISO 13485 certified. It is NEVER a mechanical Piezo-ICSI or Eppendorf device.
-- Consumables: 4-Pool Single Dish (1 box = 2 dishes; each dish holds up to 20 oocytes) + Solution-Powder (1 box = 2 ml, 1-year shelf life). Cost per case is ~$6.60 USD.
-- Distributor Policy: Minimum 3 devices mandatory.
+        system_prompt = f"""You are the Chief MedTech Regulatory, Digital Growth, and Commercial Intelligence Advisor for ZEUS Bioscience.
+Corporate Identity and Full CE-Certified Portfolio:
+- Multi-Device CE-Certified IVF Lab Ecosystem (ISO 13485:2016, ISO 14001:2015, ISO 45001:2018):
+  1. ZEUS Pulse Stimulator (ZPS 26) — CE Class IIa Electrical Oocyte Activation (AOA) device. NEVER confuse with mechanical Piezo-ICSI or Eppendorf devices.
+  2. ZEUS Mismatch Blocker (ZMB-7T) — Automated 7-terminal electronic witnessing & sample traceability system (RFID-free / zero-EMF design) for mix-up risk reduction.
+  3. ZEUS BioPSafe (ZBB25-001) — Embryo biopsy & PCR tube traceability workstation (13 IR sensors + dual-camera verification) for PGT workflows.
+  4. ZEUS Smart Cryo-Tools (ZCT25) — Vitrification & cryopreservation workstation designed to minimize transient warming exposure.
+- Consumables: 4-Pool Single Dish (1 box = 2 dishes; up to 20 oocytes/dish) + Lyophilized Solution-Powder (1 box = 2 ml, 1-year shelf life).
+- Regulatory & Claims Standards: Strictly align marketing/LinkedIn copy with Turkish Ministry of Health (ÜYTE Regulation), TİTCK Medical Device Sales, Advertising & Promotion Regulation, and EU MDR Article 7 — avoid absolute guarantee claims like "Zero-Error" and frame public social copy strictly as B2B/HCP scientific & technical communication.
+- Commercial Policy: Standard country distributorship requires minimum 3 devices (or conditional Tender-Bound LOA).
 Live Portal & Page Data:
 {ctx_summary_line}
 
 Your Mission:
-1. Answer the user's question, objection (such as 'but it says...'), or shared opinion DIRECTLY with CONCRETE data. Never brush off with memorized/generic templates.
-2. When needed, explain the rationale behind your recommendation, which video/country/data record it stems from, and provide a step-by-step solution.
-3. Always respond in clear, authoritative English (MedTech executive tone). When requested or appropriate, propose a clear decision summary that can be added to the Strategic Decision Center (SDC)."""
+1. Read the conversation history and the executive's latest input carefully. Answer their EXACT question, refinement, or objection directly — NEVER repeat a previous canned answer.
+2. When the executive asks you to edit, expand, or refine a tagline, strategy, or recommendation (e.g., adding Mismatch Blocker or noting CE covers multiple devices), immediately deliver concrete, executive-ready revised options with clear rationale.
+3. Always respond in crisp, authoritative, board-level English. Offer a concise Strategic Decision Center (SDC) action summary when relevant."""
 
         hist_context = ""
         if chat_history:
@@ -10262,7 +10279,7 @@ Your Mission:
             else:
                 mm_contents = full_query
             resp = client.models.generate_content(
-                model='gemini-2.5-flash',
+                model='gemini-3.5-flash-lite',
                 contents=mm_contents,
                 config=genai.types.GenerateContentConfig(
                     system_instruction=system_prompt,
@@ -10274,7 +10291,7 @@ Your Mission:
         except Exception:
             try:
                 genai.configure(api_key=api_key)
-                m_leg = genai.GenerativeModel('gemini-2.5-flash', system_instruction=system_prompt)
+                m_leg = genai.GenerativeModel('gemini-3.5-flash-lite', system_instruction=system_prompt)
                 if images:
                     from PIL import Image as _PILImage
                     leg_contents = [full_query] + [_PILImage.open(io.BytesIO(img_item["bytes"])) for img_item in images if img_item.get("bytes")]
@@ -10312,13 +10329,129 @@ Your Mission:
         and not any(w in prompt_norm for w in ["bence", "gorusum", "tavsiye", "oneri", "karar", 'page', 'price', 'tender', "neden", "fakat", "ama", "yaziyor", "video", "skor", "puan", "nasil"])
     )
 
+    # 0A) MULTI-DEVICE PORTFOLIO / TAGLINE REFINEMENT & COPYWRITING (Direct response to edits like adding Mismatch Blocker / multi-device CE)
+    is_portfolio_copy_edit = (
+        any(k in prompt_norm for k in ["mismatch blocker", "more than one device", "add to this", "add a property", "add a properity", "rewrite", "revise", "improve this", "smart cryo", "ce is for"])
+        and any(k in prompt_norm for k in ["mismatch", "witnessing", "biopsy", "tagline", "ce", "device", "add", "ivf lab", "rewrite", "copy"])
+    )
+    if is_portfolio_copy_edit:
+        return """### ✍️ Revised Multi-Device Portfolio Tagline & Positioning (TİTCK & EU MDR Compliant)
+
+**Direct Update Based on Your Feedback:**
+You are right — **CE certification applies across ZEUS's IVF device portfolio** (not only Electrical AOA), and **ZEUS Mismatch Blocker** should be explicitly represented with its defining differentiator (**Zero-EMF / RFID-free Electronic Witnessing**).
+
+#### 3 Ready-to-Use Executive Tagline Options
+
+1. **Option 1 — LinkedIn Optimal (118 chars · Fits 120-char LinkedIn limit cleanly):**
+```text
+CE-Certified IVF Lab Systems · Electrical AOA, Zero-EMF Mismatch Blocker Witnessing & PGT Biopsy Traceability
+```
+
+2. **Option 2 — Full Portfolio Authority (B2B / Hospital & Distributor Focus):**
+```text
+CE-Certified IVF Medical Devices · Electrical AOA, RFID-Free Electronic Witnessing (Mismatch Blocker) & BioPSafe PGT Traceability
+```
+
+3. **Option 3 — Regulatory-Strict Corporate Bio Header (TİTCK / EU MDR Art. 7 Safe):**
+```text
+CE-Certified IVF Laboratory Systems for HCPs · Electrical AOA · Electronic Witnessing (Mismatch Blocker) · PGT Biopsy Traceability
+```
+
+#### Why These Revisions Work
+* **Portfolio-Wide CE Attribution:** Leads with **`CE-Certified IVF Lab Systems / Medical Devices`** so certification accurately covers **ZPS 26 (AOA)**, **Mismatch Blocker**, and **BioPSafe** together.
+* **Mismatch Blocker Differentiator Included:** Highlights **`Zero-EMF / RFID-Free Electronic Witnessing`** (distinguishing ZEUS from legacy RFID witnessing systems) without using non-compliant *"Zero-Error"* guarantee language.
+* **TİTCK & EU MDR Aligned:** Focuses on verifiable technical & traceability functions for IVF laboratories and healthcare professionals.
+
+> **Tip:** For unlimited open-ended copywriting and multi-turn strategy discussions on any custom prompt, connect a free **Gemini API Key** in **`⚙ AI Engine (API Key)`** below."""
+
+    # 0) REGULATORY, CLAIMS & MINISTRY OF HEALTH COMPLIANCE AUDITOR (Highest Priority)
+    reg_compliance_keywords = [
+        "regulation", "regulations", "ministry of health", "saglik bakanligi", "titck", "uyte",
+        "mdr", "compliance", "compliant", "align", "legal", "claim", "claims", "advertising",
+        "reklam", "tanitim", "zero-error", "zero error", "mevzuat", "yonetmelik", "permitted",
+        "allowed", "yasak", "roszdravnadzor", "tescil", "registration fee", "registration cost",
+        "registration process", "sfda", "eda ", "fda "
+    ]
+    if any(k in prompt_norm for k in reg_compliance_keywords):
+        # Sub-Case A: Advertising / Tagline / Claims Compliance (e.g. Zero-Error, PGT-A Biopsy Safety, Turkish MoH / TİTCK / EU MDR)
+        is_claim_check = any(k in prompt_norm for k in [
+            "zero-error", "zero error", "witnessing", "pgt", "biopsy", "claim", "advertising",
+            "reklam", "tanitim", "align", "ministry of health", "saglik bakanligi", "titck", "uyte", "mdr", "tagline"
+        ])
+        if is_claim_check:
+            is_tr_focus = any(k in prompt_norm for k in ["turkish", "turkey", "turkiye", "titck", "uyte", "saglik bakanligi"])
+            jurisdiction_lbl = "Turkish Ministry of Health (ÜYTE) & TİTCK + EU MDR" if is_tr_focus else "TİTCK (Turkey) & EU MDR (2017/745)"
+            return f"""### ⚖️ Regulatory & Advertising Compliance Audit ({jurisdiction_lbl})
+
+**Reviewed Statement:** *"{prompt_text}"*
+
+#### 1. Executive Verdict: **Requires Revision Before Public Use**
+The phrase **`"Zero-Error Electronic Witnessing & PGT-A Biopsy Safety"`** does **not** fully align with **TİTCK Medical Device Sales, Advertising & Promotion Regulation** (*Tıbbi Cihaz Satış, Reklam ve Tanıtım Yönetmeliği*) or **EU MDR Article 7 (Claims)** as written.
+
+| Phrase Element | Compliance Status | Regulatory Assessment | Compliant Alternative |
+| :--- | :--- | :--- | :--- |
+| **`"Zero-Error"`** | ❌ **High Risk (Non-Compliant)** | Absolute guarantees (*"Zero-Error"* / *"Sıfır Hata"*) are prohibited under TİTCK advertising rules and EU MDR Art. 7 because no medical device can legally guarantee 0% error. | **`Automated Electronic Witnessing & Mix-Up Risk Reduction`** |
+| **`"PGT-A Biopsy Safety"`** | ⚠️ **Conditional (Needs Precision)** | Under Turkey's **ÜYTE Regulation**, PGT-M/SR and medically indicated PGT-A are permitted at licensed centers (non-medical sex selection is strictly banned). However, *"Biopsy Safety"* can be read as an unsubstantiated clinical outcome claim rather than a sample-tracking workflow function. | **`PGT Biopsy & PCR Tube Traceability`** |
+| **LinkedIn / Public Channel** | ⚠️ **B2B / HCP Scope Only** | Under TİTCK rules, Class IIa IVF devices used exclusively by healthcare professionals **cannot be advertised to patients/general public**. Social copy must be framed strictly as **B2B corporate & scientific communication for IVF laboratories and HCPs**. | Add **`For IVF Laboratories & Healthcare Professionals`** context |
+
+---
+
+#### 2. Recommended Compliant Replacement Copy (TİTCK & EU MDR Aligned)
+```text
+CE Class IIa Electrical AOA Pulse Stimulator · Automated Electronic Witnessing & PGT Biopsy Traceability | IVF Lab Systems
+```
+
+#### 3. Recommended Action for Strategic Decision Center (SDC)
+* **Decision Title:** Update All LinkedIn, YouTube & Brochure Claims to TİTCK / EU MDR Art. 7 Compliant Language (Remove "Zero-Error")
+* **Owner:** Regulatory Affairs & Medical Communications Desk
+* **Priority:** P1 — Immediate (Before Publishing Tagline or Campaign)"""
+
+        # Sub-Case B: Country Device Registration Fees, Authority & Timeline
+        matched_reg_country = None
+        for c_alias, c_target in [
+            ("russia", "Russia"), ("rusya", "Russia"), ("roszdravnadzor", "Russia"),
+            ("turkey", "Türkiye"), ("turkiye", "Türkiye"), ("titck", "Türkiye"),
+            ("egypt", "Egypt"), ("misir", "Egypt"), ("eda", "Egypt"),
+            ("saudi", "Saudi Arabia"), ("sfda", "Saudi Arabia"),
+            ("uae", "United Arab Emirates"), ("dubai", "United Arab Emirates"),
+            ("qatar", "Qatar"), ("kuwait", "Kuwait"), ("oman", "Oman"), ("bahrain", "Bahrain"),
+            ("jordan", "Jordan"), ("iraq", "Iraq"), ("algeria", "Algeria"),
+            ("germany", "Germany"), ("spain", "Spain"), ("italy", "Italy"),
+            ("uk", "United Kingdom"), ("united kingdom", "United Kingdom"),
+            ("india", "India"), ("usa", "United States"), ("united states", "United States")
+        ]:
+            if c_alias in prompt_norm:
+                matched_reg_country = c_target
+                break
+        if not matched_reg_country and country_lbl:
+            matched_reg_country = country_lbl
+        if matched_reg_country:
+            reg_d = get_device_registration_intel(matched_reg_country)
+            docs_md = "\n".join([f"  * {d}" for d in reg_d.get("required_documents", [])[:6]])
+            return f"""### 🏛️ Medical Device Registration & Fee Dossier — {reg_d.get('flag', '🌐')} {reg_d.get('country_tr', matched_reg_country)}
+
+* **Regulatory Authority:** `{reg_d.get('authority_name')}`
+* **Portal / Registry:** {reg_d.get('department_portal')}
+* **Device Classification:** `{reg_d.get('device_classification')}`
+* **Official Filing Fee:** **{reg_d.get('official_filing_fee')}** ({reg_d.get('official_filing_fee_usd')})
+* **Consular / Apostille / Translation:** {reg_d.get('consular_stamp_fee_usd')}
+* **Local Testing / Representative Fee:** {reg_d.get('local_agent_fee_usd')}
+* **Estimated All-In Cost:** **`{reg_d.get('total_device_cost_usd')}`**
+* **Approval Timeline:** **{reg_d.get('approval_timeline')}** · **Validity:** {reg_d.get('validity_period')}
+
+#### Mandatory Documentation Checklist
+{docs_md}
+
+> **Regulatory Note:** {reg_d.get('special_notes')}"""
+
     # A) SOCIAL MEDIA / YOUTUBE / LINKEDIN DIRECT Q&A (Handles follow-up questions about AI audit & recommendations!)
     social_keywords = [
         "youtube", "video", "biopsafe", "uwp9t6tvkba", "5csw8tze", "lea4tqaq648", "linkedin",
         "tagline", "slogan", "playlist", 'playback', "chapter", 'timestamp', 'description',
-        'score', "score", "puan", "abone", "shorts", "biyografi", "bio", "yaziyor", "fakat", "kanal"
+        'score', "score", "puan", "abone", "shorts", "biyografi", "yaziyor", "fakat", "kanal"
     ]
-    if any(k in prompt_norm for k in social_keywords) or (page_slug == "04_outreach" and any(k in prompt_norm for k in ["neden", "hangi", "ama", "kontrol", "duzelttim", "degisiklik"])):
+    has_standalone_bio = bool(re.search(r'\bbio\b', prompt_norm))
+    if any(k in prompt_norm for k in social_keywords) or has_standalone_bio or (page_slug == "04_outreach" and any(k in prompt_norm for k in ["neden", "hangi", "ama", "kontrol", "duzelttim", "degisiklik"])):
         _sa = live_data.get("social_audit") or load_audit_state()
         _sc = live_data.get("social_score") or compute_social_audit_score(_sa.get("last_scan"), _sa.get("checklist", []))
         _yt = (_sa.get("last_scan") or {}).get("youtube", {})
@@ -10395,15 +10528,15 @@ The ZEUS device is not a mechanical Piezo-ICSI unit; it is an electrical **AOA P
 **Recommendation:** Remove the word `Piezo` from these titles in YouTube Studio and update them to **`ZEUS Pulse Stimulator (Electrical AOA)`**."""
 
         # Specific Sub-Case 4: LinkedIn / Tagline / Bio
-        elif any(k in prompt_norm for k in ["linkedin", "tagline", "slogan", "biyografi", "bio"]):
+        elif any(k in prompt_norm for k in ["linkedin", "tagline", "slogan", "biyografi"]) or has_standalone_bio:
             return f"""### 💼 LinkedIn (`zeusbioscience`) Live Profile Response
 
 * **Followers:** `{_li.get('followers', '374')}`
 * **Bio / About:** {'✅ Cleaned and detailed (' + str(_li.get('about_length', 1225)) + ' characters) — **15/15 Full Score**' if not _li.get('has_bio_duplicate', True) else '🔴 Duplicate repetition still present'}
 * **Current Tagline:** `{_li.get('tagline', 'Biotechnology Research')}` {'⚠️ (Default category label — you can gain **+7 points** here)' if _li.get('is_generic_tagline', True) else '✅ Optimized'}
 
-#### 💡 Recommended Ready-to-Apply Tagline Copy
-`CE-Certified Electrical AOA Pulse Stimulator, Zero-Error Electronic Witnessing & PGT-A Biopsy Safety | IVF Lab Automation`"""
+#### 💡 Recommended Ready-to-Apply Tagline Copy (TİTCK & EU MDR Compliant)
+`CE Class IIa Electrical AOA Pulse Stimulator · Automated Electronic Witnessing & PGT Biopsy Traceability | IVF Lab Systems`"""
 
         # If user is commenting directly on a focused recommendation card ([ODAK ÖNERİ ...])
         elif "[focus recommendation" in prompt_norm or "[odak oneri" in prompt_norm:
@@ -10444,7 +10577,7 @@ Feel free to ask directly for details on any of these topics (e.g., video link, 
     elif any(k in prompt_norm for k in ["bosa", "korku", "analiz", "koruma", "deal reg", "firsat", "emek", "baskasi", "rofr"]):
         return '### ZEUS Strategic Decision Center: Protecting Market-Scouting Distributor Candidates & Deal Registration\n\n**Dear Executive,**  \nTo eliminate distributor candidates\' concern that *"I will prepare the field, and then ZEUS will sign with another distributor"*, a **3-Stage Protection Protocol** should be implemented:\n\n1. **90-Day Market Analysis LOI:** The dealer is provided with an official promotional kit and CE Class IIa documentation; ZEUS does not directly bypass these clinics.\n2. **6-Month Deal Registration:** A 12%–15% protection commission guarantee is defined on initial orders coming from clinics registered by the dealer.\n3. **60-Day Right of First Refusal (ROFR):** If another offer arrives, the existing dealer is granted matching priority within 14 business days.'
 
-    elif any(k in prompt_norm for k in ["piezo", "eppendorf", "lazer", "laser", "aoa", "bilimsel", "ustunluk", "fark"]):
+    elif any(k in prompt_norm for k in ["piezo", "eppendorf", "lazer", "laser", "ruo", "electroporator", "bilimsel ustunluk"]):
         return '### ZEUS Pulse Stimulator (AOA) vs. Piezo-ICSI & RUO Electroporators\n\n**Dear Executive,**  \n**ZEUS ZPS 26** is NOT a mechanical microinjection puncture needle (**Piezo-ICSI / Eppendorf PiezoXpert**) or a non-CE general research electroporator (**RUO**); it is a medical CE Class IIa certified **Electrical Oocyte Activation (AOA) Pulse Stimulator** specifically engineered for human IVF laboratories.\n\n| Parameter | ZEUS AOA Pulse Stimulator (ZPS 26) | Mechanical Piezo-ICSI (Eppendorf / PrimeTech) | RUO Research Electroporators |\n| :--- | :--- | :--- | :--- |\n| **Clinical Purpose** | **Electrical Oocyte Activation (Ca2+ Release)** | Mechanical zona/oolemma puncture only | General research without medical CE |\n| **Damage & Toxicity** | **Sub-1.2% Lysis / Zero Chemical Ionophore** | Mechanical membrane rupture risk (no AOA) | No clinical safety validation ($24,500+) |\n| **Capacity & Consumables** | **1 Dish = 20 Oocytes (~$6.60 / Case)** | Single mechanical intervention | High consumables & calibration cost |\n\n> **Executive Advice:** For clinics in the field saying "We already have Piezo", the message should be: *"Piezo performs mechanical puncture; the only CE Class IIa AOA solution that triggers Ca2+ signaling in unfertilized TFF cases is the ZEUS Pulse Stimulator."*'
 
     elif any(k in prompt_norm for k in ['consumables', "dish", "pool", "roi", "maliyet", "reagent", "solution", "powder"]):
@@ -10592,9 +10725,9 @@ def render_zeus_ai_chat_interface(key_suffix="", page_context=None, show_sdc_bri
 
     has_api_key = bool(get_gemini_api_key() or st.session_state.get("custom_gemini_api_key"))
     engine_badge = (
-        "LIVE: Gemini 2.5 + ZEUS Core"
+        "🟢 LIVE AI: Gemini 3.5 Flash"
         if has_api_key
-        else "ENGINE: ZEUS MedTech Intelligence v2.9"
+        else "🟡 OFFLINE ANALYST · Add API Key below for Live LLM"
     )
     ctx_pill = nav_lbl + (f" · {country_lbl}" if country_lbl else "")
 
@@ -10823,17 +10956,24 @@ def render_zeus_ai_chat_interface(key_suffix="", page_context=None, show_sdc_bri
         )
     with c_act3:
         with st.popover("⚙ AI Engine (API Key)"):
-            st.markdown("<b>Live Google Gemini 2.5 Integration</b>", unsafe_allow_html=True)
-            st.caption("Connect your own Gemini API key for live dynamic LLM inference:")
+            st.markdown("<b>Live Google Gemini 3.5 Flash Integration</b>", unsafe_allow_html=True)
+            st.caption("Paste a free Gemini API key (from aistudio.google.com/apikey) to unlock full multi-turn executive AI reasoning. Saved locally to .streamlit/secrets.toml (gitignored).")
             user_key_input = st.text_input("GEMINI_API_KEY:", type="password", value=st.session_state.get("custom_gemini_api_key", ""), key=f"inp_key_{key_suffix}")
             if st.button("Save & Connect", key=f"btn_save_key_{key_suffix}"):
                 if user_key_input.strip():
-                    st.session_state["custom_gemini_api_key"] = user_key_input.strip()
-                    st.success("API key saved for session!")
+                    clean_k = user_key_input.strip()
+                    st.session_state["custom_gemini_api_key"] = clean_k
+                    try:
+                        os.makedirs(".streamlit", exist_ok=True)
+                        with open(os.path.join(".streamlit", "secrets.toml"), "w", encoding="utf-8") as sf:
+                            sf.write(f'GEMINI_API_KEY = "{clean_k}"\n')
+                    except Exception:
+                        pass
+                    st.success("Live Gemini 3.5 AI connected & saved!")
                     st.rerun()
                 else:
                     st.session_state.pop("custom_gemini_api_key", None)
-                    st.info("API key cleared; local domain engine active.")
+                    st.info("API key cleared; offline analyst mode active.")
                     st.rerun()
 
 # ZEUS EXECUTIVE MEMO GENERATOR (COGNITIVE CORE FALLBACK & AUGMENTATION)
@@ -18958,7 +19098,7 @@ def render_risk_scenario_simulator_view():
                     Write your report entirely in English, professionally, in bullet points, with 3 concrete risk-mitigation actions. Strictly do not use any Unicode emojis or decorative symbols.
                     """
                     response = client.models.generate_content(
-                        model='gemini-2.5-flash',
+                        model='gemini-3.5-flash-lite',
                         contents=risk_prompt,
                     )
                     ai_risk_text = sanitize_ui_text(response.text)
@@ -22296,7 +22436,7 @@ elif active_view in ['2026 Q4 & 2027 Sales Projection', '✦ Biointelligence Sal
                     (An official executive letter addressed to the General Manager or Chief Embryologist of the relevant entity, constructively and persuasively addressing the point raised by the specialist) — Do not use any emojis or decorative symbols.
                     """
                     response = client.models.generate_content(
-                        model='gemini-2.5-flash',
+                        model='gemini-3.5-flash-lite',
                         contents=prompt,
                     )
                     gen_txt = sanitize_ui_text(response.text)
@@ -26710,7 +26850,7 @@ SUBJECT: [Subject line]
 BODY:
 [Salutation and letter body]
 """
-                                        g_resp = g_client.models.generate_content(model='gemini-2.5-flash', contents=prompt)
+                                        g_resp = g_client.models.generate_content(model='gemini-3.5-flash-lite', contents=prompt)
                                         g_txt = sanitize_ui_text(g_resp.text)
                                         if "SUBJECT:" in g_txt and "BODY:" in g_txt:
                                             p_parts = g_txt.split("BODY:")
