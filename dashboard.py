@@ -8355,45 +8355,83 @@ def render_recommendation_with_ai_comment(
                 if t_msg.get("role") == "user":
                     st.markdown(
                         f"<div style='background:rgba(255,255,255,0.04);border-left:2px solid #7DA8DF;padding:6px 10px;border-radius:4px;margin-bottom:4px;font-size:11.5px;color:#F8FAFC;'>"
-                        f"<b style='color:#7DA8DF;'>👤 Your Comment:</b> {t_msg.get('content', '')}</div>",
+                        f"<b style='color:#7DA8DF;'>Your Comment:</b> {t_msg.get('content', '')}</div>",
                         unsafe_allow_html=True
                     )
+                    for img_p in (t_msg.get("images") or []):
+                        if isinstance(img_p, str) and os.path.exists(img_p):
+                            st.image(img_p, width=220)
                 else:
                     st.markdown(
                         f"<div style='background:rgba(16,185,129,0.06);border-left:2px solid #10B981;padding:6px 10px;border-radius:4px;margin-bottom:6px;font-size:11.5px;color:#E2E8F0;line-height:1.5;'>"
-                        f"<b style='color:#34D399;'>🤖 AI Evaluation:</b><br>{t_msg.get('content', '')}</div>",
+                        f"<b style='color:#34D399;'>AI Evaluation:</b><br>{t_msg.get('content', '')}</div>",
                         unsafe_allow_html=True
                     )
 
         with st.form(key=f"form_sm_card_ai_{item_id}", clear_on_submit=True):
             user_note = st.text_area(
                 'Comment / Question:',
-                placeholder='Write your feedback or question about this recommendation (AI will evaluate and respond)...',
+                placeholder='Write your feedback or question about this recommendation (text and/or attach images)...',
                 height=64,
                 label_visibility="collapsed",
                 key=f"inp_sm_card_ai_{item_id}"
             )
+            uploaded_imgs = st.file_uploader(
+                'Attach image / screenshot (PNG, JPG, WEBP)',
+                type=['png', 'jpg', 'jpeg', 'webp'],
+                accept_multiple_files=True,
+                key=f"upl_sm_card_ai_{item_id}"
+            )
             sub_col1, sub_col2 = st.columns([1.3, 1.0])
             with sub_col1:
-                send_card_ai = st.form_submit_button('💬 AI Evaluate & Discuss', type="primary", use_container_width=True)
+                send_card_ai = st.form_submit_button('AI Evaluate & Discuss', type="primary", use_container_width=True)
             with sub_col2:
-                eval_card_btn = st.form_submit_button('🔎 AI Explain Details', use_container_width=True)
+                eval_card_btn = st.form_submit_button('AI Explain Details', use_container_width=True)
 
         active_card_q = None
-        if send_card_ai and user_note and user_note.strip():
-            active_card_q = user_note.strip()
+        img_payloads = []
+        saved_img_paths = []
+        if uploaded_imgs:
+            up_dir = os.path.join("assets", "ai_uploads")
+            os.makedirs(up_dir, exist_ok=True)
+            ts_tag = datetime.now().strftime("%Y%m%d_%H%M%S")
+            for idx_u, uf in enumerate(uploaded_imgs):
+                try:
+                    raw_b = uf.getvalue()
+                    if not raw_b:
+                        continue
+                    ext = os.path.splitext(uf.name)[1].lower() or ".png"
+                    safe_id = re.sub(r"[^a-zA-Z0-9_-]", "_", str(item_id))[:36]
+                    rel_path = os.path.join(up_dir, f"{safe_id}_{ts_tag}_{idx_u}{ext}")
+                    with open(rel_path, "wb") as f_img:
+                        f_img.write(raw_b)
+                    saved_img_paths.append(rel_path)
+                    mime_t = getattr(uf, "type", None) or ("image/jpeg" if ext in [".jpg", ".jpeg"] else ("image/webp" if ext == ".webp" else "image/png"))
+                    img_payloads.append({"bytes": raw_b, "mime_type": mime_t, "name": uf.name, "path": rel_path})
+                except Exception:
+                    pass
+
+        if send_card_ai and ((user_note and user_note.strip()) or img_payloads):
+            if user_note and user_note.strip():
+                active_card_q = user_note.strip()
+            else:
+                active_card_q = f"Evaluate the attached image(s) ({', '.join(p['name'] for p in img_payloads)}) in the context of this recommendation and provide actionable visual & strategic feedback."
         elif eval_card_btn:
             active_card_q = f"Evaluate this recommendation ({_strip_html_tags(title)}) with concrete live-channel data, explain why it matters and my first step."
 
         if active_card_q:
             clean_title = _strip_html_tags(title)
             clean_body = _strip_html_tags(body_html)
+            img_note = ("\nAttached Image(s): " + ", ".join(p["name"] for p in img_payloads)) if img_payloads else ""
             focused_prompt = (
                 f"[FOCUS RECOMMENDATION ({platform}): {clean_title} | Detail: {clean_body[:350]}]\n\n"
-                f"Executive Comment / Question: {active_card_q}"
+                f"Executive Comment / Question: {active_card_q}{img_note}"
             )
-            ai_ans = generate_zeus_expert_response(focused_prompt, chat_history=thread, page_context=page_ctx)
-            thread.append({"role": "user", "content": active_card_q, "time": datetime.now().strftime("%H:%M")})
+            ai_ans = generate_zeus_expert_response(focused_prompt, chat_history=thread, page_context=page_ctx, images=img_payloads)
+            user_entry = {"role": "user", "content": active_card_q, "time": datetime.now().strftime("%H:%M")}
+            if saved_img_paths:
+                user_entry["images"] = saved_img_paths
+            thread.append(user_entry)
             thread.append({"role": "assistant", "content": ai_ans, "time": datetime.now().strftime("%H:%M")})
             audit_state["item_threads"][item_id] = thread[-10:]
             save_audit_state(audit_state)
@@ -10029,7 +10067,7 @@ def build_current_page_ai_context(nav_sel="", subview="", extra=None):
     return ctx
 
 
-def generate_zeus_expert_response(prompt_text, chat_history=None, page_context=None):
+def generate_zeus_expert_response(prompt_text, chat_history=None, page_context=None, images=None):
     """
     High-authority ZEUS MedTech & Commercial Intelligence Expert.
     Uses live page data + conversation history with Gemini 2.5 (if available) OR
@@ -10070,7 +10108,7 @@ def generate_zeus_expert_response(prompt_text, chat_history=None, page_context=N
             f"LinkedIn (zeusbioscience): {_li.get('followers', '374')} Followers, Bio Duplicate Error: {_li.get('has_bio_duplicate', False)}, "
             f"About Length: {_li.get('about_length', 0)} characters, Tagline: '{_li.get('tagline', 'Biotechnology Research')}'."
         )
-        live_ctx_details.append(f"Current Score Breakdown: Total {_sc.get('total_score', 56)}/100 (YT {_sc.get('yt_score', 28)}/50, LI {_sc.get('li_score', 28)}/50)")
+        live_ctx_details.append(f"Current Score Breakdown: Total {_sc.get('total_score', 56)}/100 (YT {_sc.get('yt_score', 22)}/40, LI {_sc.get('li_score', 22)}/40, IG {_sc.get('ig_score', 5)}/20)")
 
     ctx_summary_line = f"Active Page: {nav_lbl}"
     if sub_lbl:
@@ -10105,9 +10143,21 @@ Your Mission:
         try:
             from google import genai
             client = genai.Client(api_key=api_key)
+            if images:
+                mm_contents = [full_query]
+                for img_item in images:
+                    if img_item.get("bytes"):
+                        mm_contents.append(
+                            genai.types.Part.from_bytes(
+                                data=img_item["bytes"],
+                                mime_type=img_item.get("mime_type", "image/png")
+                            )
+                        )
+            else:
+                mm_contents = full_query
             resp = client.models.generate_content(
                 model='gemini-2.5-flash',
-                contents=full_query,
+                contents=mm_contents,
                 config=genai.types.GenerateContentConfig(
                     system_instruction=system_prompt,
                     temperature=0.35
@@ -10119,13 +10169,38 @@ Your Mission:
             try:
                 genai.configure(api_key=api_key)
                 m_leg = genai.GenerativeModel('gemini-2.5-flash', system_instruction=system_prompt)
-                r_leg = m_leg.generate_content(full_query)
+                if images:
+                    from PIL import Image as _PILImage
+                    leg_contents = [full_query] + [_PILImage.open(io.BytesIO(img_item["bytes"])) for img_item in images if img_item.get("bytes")]
+                else:
+                    leg_contents = full_query
+                r_leg = m_leg.generate_content(leg_contents)
                 if r_leg and r_leg.text:
                     return sanitize_ui_text(r_leg.text.strip())
             except Exception:
                 pass
 
     # 2. DETERMINISTIC CONTEXT-AWARE INTERACTIVE ANALYST (Offline / Zero-Key Live Intelligence)
+    if images:
+        img_specs = []
+        for im in images:
+            dim_str = ""
+            try:
+                from PIL import Image as _PILImage
+                with _PILImage.open(io.BytesIO(im["bytes"])) as _pil:
+                    dim_str = f" ({_pil.width}x{_pil.height}px, {_pil.format})"
+            except Exception:
+                pass
+            img_specs.append(f"`{im.get('name', 'image')}`{dim_str}")
+        return (
+            f"### Visual Attachment Received & Logged ({len(images)} Image(s))\n\n"
+            f"- **Attached File(s):** {', '.join(img_specs)}\n"
+            f"- **Context:** `{sub_lbl or nav_lbl}`\n"
+            f"- **Executive Note:** {prompt_text[:280]}\n\n"
+            f"**Assessment & Next Step:** Your screenshot/visual has been attached to this recommendation thread and preserved for review. "
+            f"For automated pixel-level visual inspection (OCR, thumbnail contrast audit, UI/bio verification), ensure your **Gemini API Key** is active in the Bio-Intelligence Terminal; "
+            f"otherwise you can transfer this visual + comment directly to the **Strategic Decision Center**."
+        )
     is_english = (
         any(w in prompt_norm for w in ["opinion", "recommend", "suggest", "should we", "what do you think", "decision", "this page", "strategy", "why ", "which "])
         and not any(w in prompt_norm for w in ["bence", "gorusum", "tavsiye", "oneri", "karar", 'page', 'price', 'tender', "neden", "fakat", "ama", "yaziyor", "video", "skor", "puan", "nasil"])
