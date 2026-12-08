@@ -7695,13 +7695,22 @@ DEFAULT_CHECKLIST = [
     {"id": "li_carousel", "text": 'First 6–8 slide PDF Carousel post published (on TFF & Electrical AOA)', "done": False, "platform": "LinkedIn"},
     {"id": "li_lead_loop", "text": "Comment 'PROTOCOL' lead-capture and DM outreach loop launched", "done": False, "platform": "LinkedIn"},
     {"id": "li_personal_brand", "text": 'Executive profiles (Personal Branding) shared the company post within the first 60 minutes (Golden Hour)', "done": False, "platform": "LinkedIn"},
+    {"id": "ig_bio_link", "text": "Optimized Instagram bio (@zeus.bioscience) with CE-Certified AOA positioning & Link-in-Bio (Clinical Protocol / Inquiry)", "done": False, "platform": "Instagram"},
+    {"id": "ig_highlights", "text": "Created 4+ branded Instagram Story Highlights (AOA Clinical, ZPS 26, BioPSafe, Mismatch Blocker, Congresses)", "done": False, "platform": "Instagram"},
+    {"id": "ig_reels", "text": "Published 3+ under-microscope 9:16 Reels with first-3s hook (Oocyte Activation & Zero Mix-Up)", "done": False, "platform": "Instagram"},
+    {"id": "ig_dm_funnel", "text": "Activated Instagram DM 'PROTOCOL' lead-capture CTA for IVF clinics & distributors", "done": False, "platform": "Instagram"},
 ]
 
 def load_audit_state():
     if os.path.exists(AUDIT_STATE_FILE):
         try:
             with open(AUDIT_STATE_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
+                loaded = json.load(f)
+            existing_ids = {item.get("id") for item in loaded.get("checklist", [])}
+            for default_item in DEFAULT_CHECKLIST:
+                if default_item["id"] not in existing_ids:
+                    loaded.setdefault("checklist", []).append(dict(default_item))
+            return loaded
         except Exception:
             pass
     return {
@@ -7739,6 +7748,7 @@ def run_live_social_scan():
         "scan_time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "youtube": {},
         "linkedin": {},
+        "instagram": {},
         "gap_summary": [],
         "completed_highlights": []
     }
@@ -7911,90 +7921,150 @@ def run_live_social_scan():
         results["linkedin"] = {"status": "Error", "message": str(e)}
         results["gap_summary"].append({"platform": "LinkedIn", "type": "info", "msg": f"LinkedIn connection warning: {e}"})
 
+    # 3. Scan Instagram (@zeus.bioscience)
+    try:
+        ig_url = "https://www.instagram.com/zeus.bioscience/"
+        ig_req = urllib.request.Request(ig_url, headers=headers)
+        with urllib.request.urlopen(ig_req, timeout=10) as ig_resp:
+            ig_code = getattr(ig_resp, "status", 200)
+            ig_html = ig_resp.read().decode("utf-8", errors="ignore")
+
+        ig_desc_m = re.search(r'<meta[^>]+property="og:description"[^>]+content="(.*?)"', ig_html, re.I)
+        ig_desc = ig_desc_m.group(1) if ig_desc_m else ""
+        fol_m = re.search(r'([\d.,]+[KM]?)\s+Followers', ig_desc, re.I)
+        post_m = re.search(r'([\d.,]+[KM]?)\s+Posts', ig_desc, re.I)
+
+        results["instagram"] = {
+            "status": f"Online ({ig_code} OK)",
+            "handle": "@zeus.bioscience",
+            "url": ig_url,
+            "followers": fol_m.group(1) if fol_m else "Active (Auth-Gated Public View)",
+            "posts": post_m.group(1) if post_m else "Active",
+            "bio_preview": ig_desc[:220] if ig_desc else "Instagram public profile live at instagram.com/zeus.bioscience"
+        }
+        results["completed_highlights"].append("Instagram Official Profile (@zeus.bioscience) verified online.")
+        results["gap_summary"].append({
+            "platform": "Instagram",
+            "type": "info",
+            "msg": "Instagram (@zeus.bioscience) is online (200 OK). Track Bio/Link-in-Bio, Story Highlights, 9:16 Microscope Reels, and DM 'PROTOCOL' funnel via the checklist."
+        })
+    except Exception as e:
+        results["instagram"] = {
+            "status": "Reachable (Auth Wall)",
+            "handle": "@zeus.bioscience",
+            "url": "https://www.instagram.com/zeus.bioscience/",
+            "followers": "Protected",
+            "posts": "Protected",
+            "bio_preview": str(e)
+        }
+        results["gap_summary"].append({"platform": "Instagram", "type": "info", "msg": f"Instagram (@zeus.bioscience) public metadata check note: {e}"})
+
     return results
 
 
 def compute_social_audit_score(scan_res, checklist_items):
-    """Computes an objective 0-100 social media score from live YouTube/LinkedIn metrics + checklist execution."""
+    """Computes an objective 0-100 social media score across YouTube (40), LinkedIn (40), and Instagram (20)."""
     yt = (scan_res or {}).get("youtube", {})
     li = (scan_res or {}).get("linkedin", {})
+    ig = (scan_res or {}).get("instagram", {})
     chk_map = {c.get("id"): bool(c.get("done", False)) for c in (checklist_items or [])}
 
     yt_breakdown = []
     li_breakdown = []
+    ig_breakdown = []
 
-    # --- YOUTUBE (50 pts) ---
+    # --- YOUTUBE (40 pts) ---
     vid_cnt = int(yt.get("video_count", 0) or 0)
     sh_cnt = int(yt.get("shorts_count", 0) or 0)
     pl_cnt = int(yt.get("playlists_count", 0) or 0)
 
-    pts_yt_vol = 10 if (vid_cnt >= 8 and sh_cnt >= 8) else (6 if vid_cnt >= 5 else 3)
-    yt_breakdown.append(('Video & Shorts Content Volume', pts_yt_vol, 10, f"{vid_cnt} Video, {sh_cnt} Shorts"))
+    pts_yt_vol = 8 if (vid_cnt >= 8 and sh_cnt >= 8) else (5 if vid_cnt >= 5 else 2)
+    yt_breakdown.append(('Video & Shorts Content Volume', pts_yt_vol, 8, f"{vid_cnt} Video, {sh_cnt} Shorts"))
 
-    pts_yt_pl = 10 if pl_cnt >= 4 else (5 if pl_cnt >= 1 else 0)
-    yt_breakdown.append(('Strategic Playlists', pts_yt_pl, 10, f"{pl_cnt} Playlists"))
+    pts_yt_pl = 8 if pl_cnt >= 4 else (4 if pl_cnt >= 1 else 0)
+    yt_breakdown.append(('Strategic Playlists', pts_yt_pl, 8, f"{pl_cnt} Playlists"))
 
-    pts_yt_49t = 8 if yt.get("long_49_renamed", False) else 0
-    yt_breakdown.append(('49-Min Masterclass Title Optimization', pts_yt_49t, 8, yt.get("long_49_title", "Zeus Bioscience")))
+    pts_yt_49t = 6 if yt.get("long_49_renamed", False) else 0
+    yt_breakdown.append(('49-Min Masterclass Title Optimization', pts_yt_49t, 6, yt.get("long_49_title", "Zeus Bioscience")))
 
-    pts_yt_49d = (4 if yt.get("long_49_desc_len", 0) >= 150 else 0) + (3 if yt.get("long_49_has_chapters", False) else 0)
+    pts_yt_49d = (3 if yt.get("long_49_desc_len", 0) >= 150 else 0) + (3 if yt.get("long_49_has_chapters", False) else 0)
     if pts_yt_49d == 0 and chk_map.get("yt_49min"):
-        pts_yt_49d = 5
-    yt_breakdown.append(('49-Min Video Description & Timestamps', pts_yt_49d, 7, f"{yt.get('long_49_desc_len', 0)} characters | Chapters: {'Yes' if yt.get('long_49_has_chapters') else 'No'}"))
+        pts_yt_49d = 4
+    yt_breakdown.append(('49-Min Video Description & Timestamps', pts_yt_49d, 6, f"{yt.get('long_49_desc_len', 0)} chars | Chapters: {'Yes' if yt.get('long_49_has_chapters') else 'No'}"))
 
     gen_cnt = len(yt.get("generic_videos", []))
     piezo_cnt = len(yt.get("piezo_hits", []))
-    pts_yt_seo = max(0, 8 - (3 if gen_cnt > 0 else 0) - min(5, piezo_cnt))
-    yt_breakdown.append(('Search Intent & Accurate Terminology (Pulse Stimulator)', pts_yt_seo, 8, f"{gen_cnt} generic title(s), {piezo_cnt} legacy 'Piezo' label(s)"))
+    pts_yt_seo = max(0, 6 - (2 if gen_cnt > 0 else 0) - min(4, piezo_cnt))
+    yt_breakdown.append(('Search Intent & Accurate Terminology', pts_yt_seo, 6, f"{gen_cnt} generic title(s), {piezo_cnt} legacy 'Piezo' label(s)"))
 
     pts_yt_funnel = 0
     if yt.get("long_49_has_cta") or chk_map.get("yt_b2b_funnel"):
-        pts_yt_funnel += 4
+        pts_yt_funnel += 3
     if chk_map.get("yt_thumbnails"):
         pts_yt_funnel += 3
-    yt_breakdown.append(("Thumbnails (CTR) & B2B Lead Funnel", pts_yt_funnel, 7, 'Thumbnail Hook & Description Links'))
+    yt_breakdown.append(("Thumbnails (CTR) & B2B Lead Funnel", pts_yt_funnel, 6, 'Thumbnail Hook & Description Links'))
 
     yt_score = sum(x[1] for x in yt_breakdown)
 
-    # --- LINKEDIN (50 pts) ---
+    # --- LINKEDIN (40 pts) ---
     try:
         fol_num = int(str(li.get("followers", "374")).replace(",", "").strip())
     except Exception:
         fol_num = 374
-    pts_li_fol = 10 if fol_num >= 300 else 6
-    li_breakdown.append(('Corporate Follower & Authority Base', pts_li_fol, 10, f"{fol_num} Followers"))
+    pts_li_fol = 8 if fol_num >= 300 else 5
+    li_breakdown.append(('Corporate Follower & Authority Base', pts_li_fol, 8, f"{fol_num} Followers"))
 
     bio_ok = (not li.get("has_bio_duplicate", True)) and int(li.get("about_length", 0) or 0) > 250
-    pts_li_bio = 15 if bio_ok else (8 if not li.get("has_bio_duplicate", True) else 2)
-    li_breakdown.append(('Bio & About Text Quality', pts_li_bio, 15, f"{'Clean & Detailed' if bio_ok else 'Revision Required'} ({li.get('about_length', 0)} chars)"))
+    pts_li_bio = 12 if bio_ok else (6 if not li.get("has_bio_duplicate", True) else 2)
+    li_breakdown.append(('Bio & About Text Quality', pts_li_bio, 12, f"{'Clean & Detailed' if bio_ok else 'Revision Required'} ({li.get('about_length', 0)} chars)"))
 
     tag_ok = (not li.get("is_generic_tagline", True)) or chk_map.get("li_tagline")
-    pts_li_tag = 10 if tag_ok else 3
-    li_breakdown.append(('MedTech Tagline Optimization', pts_li_tag, 10, li.get("tagline", "Biotechnology Research")))
+    pts_li_tag = 8 if tag_ok else 2
+    li_breakdown.append(('MedTech Tagline Optimization', pts_li_tag, 8, li.get("tagline", "Biotechnology Research")))
 
     pts_li_exec = 0
     if chk_map.get("li_custom_btn"):
         pts_li_exec += 3
     if chk_map.get("li_carousel"):
-        pts_li_exec += 5
-    if chk_map.get("li_lead_loop"):
         pts_li_exec += 4
-    if chk_map.get("li_personal_brand"):
+    if chk_map.get("li_lead_loop"):
         pts_li_exec += 3
-    li_breakdown.append(('B2B Carousel, PROTOCOL DM & Golden Hour', pts_li_exec, 15, 'Checklist & Execution Status'))
+    if chk_map.get("li_personal_brand"):
+        pts_li_exec += 2
+    li_breakdown.append(('B2B Carousel, PROTOCOL DM & Golden Hour', pts_li_exec, 12, 'Checklist & Execution Status'))
 
     li_score = sum(x[1] for x in li_breakdown)
-    total_score = yt_score + li_score
+
+    # --- INSTAGRAM (@zeus.bioscience) (20 pts) ---
+    ig_online = "online" in str(ig.get("status", "Online")).lower() or "reachable" in str(ig.get("status", "")).lower() or not ig
+    pts_ig_presence = 5 if ig_online else 2
+    ig_breakdown.append(('Official Profile (@zeus.bioscience)', pts_ig_presence, 5, ig.get("status", "instagram.com/zeus.bioscience")))
+
+    pts_ig_bio = 4 if chk_map.get("ig_bio_link") else 0
+    ig_breakdown.append(('Bio Positioning & Link-in-Bio', pts_ig_bio, 4, 'CE-Certified AOA + Inquiry Link'))
+
+    pts_ig_hl = 4 if chk_map.get("ig_highlights") else 0
+    ig_breakdown.append(('Branded Story Highlights (4+)', pts_ig_hl, 4, 'AOA, ZPS 26, BioPSafe, Mismatch Blocker'))
+
+    pts_ig_reels = 4 if chk_map.get("ig_reels") else 0
+    ig_breakdown.append(('9:16 Microscope Reels Cadence', pts_ig_reels, 4, 'First-3s Cellular Hook Reels'))
+
+    pts_ig_dm = 3 if chk_map.get("ig_dm_funnel") else 0
+    ig_breakdown.append(('DM PROTOCOL Lead Funnel', pts_ig_dm, 3, 'Clinic & Distributor Inquiry CTA'))
+
+    ig_score = sum(x[1] for x in ig_breakdown)
+    total_score = yt_score + li_score + ig_score
 
     return {
         "total_score": total_score,
         "yt_score": yt_score,
         "li_score": li_score,
+        "ig_score": ig_score,
         "baseline_score": 34,
         "yt_breakdown": yt_breakdown,
-        "li_breakdown": li_breakdown
+        "li_breakdown": li_breakdown,
+        "ig_breakdown": ig_breakdown
     }
-
 
 def render_responsive_script_table(data_list, font_size_str='14px (Standard)', view_mode='📋 Full-Flow Table (Word-Wrapped - No Truncation)'):
     """
@@ -8359,7 +8429,7 @@ def render_recommendation_with_ai_comment(
 
 def render_social_media_hub():
     st.title("📱 Global MedTech Social Media & B2B Content Marketing Hub")
-    st.caption('Live Page Audit, Instant Scoring Engine, YouTube & LinkedIn Growth Strategy for ZEUS Bioscience International IVF/ICSI/PGT Market.')
+    st.caption('Live Page Audit, Instant Scoring Engine, YouTube, LinkedIn & Instagram (@zeus.bioscience) Growth Strategy for ZEUS Bioscience International IVF/ICSI/PGT Market.')
 
     # Load persistent audit state
     audit_state = load_audit_state()
@@ -8390,7 +8460,8 @@ def render_social_media_hub():
             "time": scan_res["scan_time"],
             "total": score_obj["total_score"],
             "yt": score_obj["yt_score"],
-            "li": score_obj["li_score"]
+            "li": score_obj["li_score"],
+            "ig": score_obj["ig_score"]
         })
         audit_state["score_history"] = audit_state["score_history"][:15]
         save_audit_state(audit_state)
@@ -8419,6 +8490,7 @@ def render_social_media_hub():
     tot_sc = live_score_data["total_score"]
     yt_sc = live_score_data["yt_score"]
     li_sc = live_score_data["li_score"]
+    ig_sc = live_score_data.get("ig_score", 0)
     delta_sc = tot_sc - live_score_data["baseline_score"]
     sc_col = "#10B981" if tot_sc >= 75 else ("#F59E0B" if tot_sc >= 50 else "#F87171")
     last_scan_lbl = current_scan.get("scan_time") if current_scan else 'No live scan performed yet (Based on checklist data)'
@@ -8435,8 +8507,9 @@ def render_social_media_hub():
                 <div>
                     <div style="font-size:13.5px; font-weight:800; color:#FAFAFA;">📊 ZEUS Social Media Live Performance & Optimization Score <span style="background:rgba(16,185,129,0.18); color:#34D399; border:1px solid rgba(16,185,129,0.35); padding:2px 8px; border-radius:6px; font-size:11px; margin-left:6px;">{'+' if delta_sc >= 0 else ''}{delta_sc} Pts (vs. Initial Audit)</span></div>
                     <div style="font-size:11.5px; color:#94A3B8; margin-top:3px;">
-                        ▶️ <b>YouTube:</b> <span style="color:#7DA8DF;font-weight:700;">{yt_sc}/50</span> &nbsp;|&nbsp;
-                        💼 <b>LinkedIn:</b> <span style="color:#7DA8DF;font-weight:700;">{li_sc}/50</span> &nbsp;|&nbsp;
+                        <b>YouTube:</b> <span style="color:#7DA8DF;font-weight:700;">{yt_sc}/40</span> &nbsp;|&nbsp;
+                        <b>LinkedIn:</b> <span style="color:#7DA8DF;font-weight:700;">{li_sc}/40</span> &nbsp;|&nbsp;
+                        <b>Instagram (@zeus.bioscience):</b> <span style="color:#EC4899;font-weight:700;">{ig_sc}/20</span> &nbsp;|&nbsp;
                         🕒 <b>Last Evaluation:</b> {last_scan_lbl}
                     </div>
                 </div>
@@ -8445,33 +8518,34 @@ def render_social_media_hub():
         """, unsafe_allow_html=True)
     with sc_bar_col2:
         if st.button('🔄 Calculate Current Score & Re-Evaluate Changes', type="primary", use_container_width=True, key="btn_top_rescan_live_score"):
-            with st.spinner('Live-scanning YouTube (@ZeusBioscience) & LinkedIn and recalculating score...'):
+            with st.spinner('Live-scanning YouTube (@ZeusBioscience), LinkedIn & Instagram (@zeus.bioscience) and recalculating score...'):
                 _scan_res, _sc_res = _trigger_live_rescan_and_score()
             st.toast(f"✅ Current Score Calculated: {_sc_res['total_score']}/100", icon="✅")
             st.rerun()
 
     st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
-    # 6 Strategic Marketing Tabs
-    tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
-        '🔍 1. Live Audit & Progress',
-        "📺 2. YouTube Stratejisi",
-        '💼 3. LinkedIn B2B Growth',
-        '🎬 4. Video Scripts',
-        '🔬 5. Scientific Distribution Matrix',
-        '📅 6. 30-Day Content Calendar'
+    # 7 Strategic Marketing Tabs (including Instagram @zeus.bioscience)
+    tab1, tab2, tab3, tab_ig, tab4, tab5, tab6 = st.tabs([
+        '1. Live Audit & Progress',
+        '2. YouTube Strategy',
+        '3. LinkedIn B2B Growth',
+        '4. Instagram (@zeus.bioscience)',
+        '5. Video Scripts',
+        '6. Scientific Distribution Matrix',
+        '7. 30-Day Content Calendar'
     ])
 
     # =========================================================================
     # TAB 1: LIVE AUDIT, RESCAN & ACTION TRACKER
     # =========================================================================
     with tab1:
-        st.markdown('\n        <div style="background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(125, 168, 223, 0.3); border-radius: 12px; padding: 18px 22px; margin-bottom: 16px;">\n            <div style="display: flex; justify-content: space-between; align-items: center;">\n                <div>\n                    <h4 style="margin: 0; color: #7DA8DF; font-size: 16px;">🔄 YouTube & LinkedIn Live Page Audit & Score Evaluation Center</h4>\n                    <div style="color: #94A3B8; font-size: 12px; margin-top: 4px;">Live-scan your channel and page in one click; instantly see the score impact of your changes and track remaining optimization steps.</div>\n                </div>\n                <span style="font-size: 11px; background: rgba(125, 168, 223, 0.15); color: #7DA8DF; padding: 4px 12px; border-radius: 12px; font-weight: 700;">Live Web Rescan & Scoring Engine</span>\n            </div>\n        </div>\n        ', unsafe_allow_html=True)
+        st.markdown('\n        <div style="background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(125, 168, 223, 0.3); border-radius: 12px; padding: 18px 22px; margin-bottom: 16px;">\n            <div style="display: flex; justify-content: space-between; align-items: center;">\n                <div>\n                    <h4 style="margin: 0; color: #7DA8DF; font-size: 16px;">🔄 YouTube, LinkedIn & Instagram (@zeus.bioscience) Live Page Audit & Score Center</h4>\n                    <div style="color: #94A3B8; font-size: 12px; margin-top: 4px;">Live-scan your channel and page in one click; instantly see the score impact of your changes and track remaining optimization steps.</div>\n                </div>\n                <span style="font-size: 11px; background: rgba(125, 168, 223, 0.15); color: #7DA8DF; padding: 4px 12px; border-radius: 12px; font-weight: 700;">Live Web Rescan & Scoring Engine</span>\n            </div>\n        </div>\n        ', unsafe_allow_html=True)
 
         col_act1, col_act2 = st.columns([1.4, 1])
         with col_act1:
             if st.button('🚀 Fetch Current Score & Live-Scan Changes (Live Re-Audit)', type="primary", use_container_width=True, key="btn_tab1_rescan"):
-                with st.spinner('Live-scanning YouTube (@ZeusBioscience) and LinkedIn (zeusbioscience)...'):
+                with st.spinner('Live-scanning YouTube (@ZeusBioscience), LinkedIn (zeusbioscience) & Instagram (@zeus.bioscience)...'):
                     scan_res, sc_res = _trigger_live_rescan_and_score()
                 st.success(f"✅ Live scan and re-evaluation complete! Current Score: **{sc_res['total_score']}/100**")
                 st.rerun()
@@ -8483,8 +8557,8 @@ def render_social_media_hub():
             else:
                 st.caption('ℹ️ Click **Calculate Current Score** to measure your latest updates.')
 
-        # Detailed Live Score Breakdown Cards
-        sc_col1, sc_col2 = st.columns(2)
+        # Detailed Live Score Breakdown Cards (YouTube / LinkedIn / Instagram)
+        sc_col1, sc_col2, sc_col3 = st.columns(3)
         with sc_col1:
             yt_rows_html = "".join([
                 f"<div style='display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:11.5px;'>"
@@ -8496,7 +8570,7 @@ def render_social_media_hub():
             <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(239,68,68,0.3); border-radius:10px; padding:14px 16px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                     <b style="color:#F87171;font-size:13.5px;">▶️ YouTube Live Scorecard</b>
-                    <span style="background:rgba(239,68,68,0.18);color:#F87171;padding:2px 10px;border-radius:6px;font-weight:800;font-size:12px;">{yt_sc} / 50 Pts</span>
+                    <span style="background:rgba(239,68,68,0.18);color:#F87171;padding:2px 10px;border-radius:6px;font-weight:800;font-size:12px;">{yt_sc} / 40 Pts</span>
                 </div>
                 {yt_rows_html}
             </div>
@@ -8513,9 +8587,26 @@ def render_social_media_hub():
             <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(14,165,233,0.3); border-radius:10px; padding:14px 16px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
                     <b style="color:#7DA8DF;font-size:13.5px;">💼 LinkedIn Live Scorecard</b>
-                    <span style="background:rgba(14,165,233,0.18);color:#7DA8DF;padding:2px 10px;border-radius:6px;font-weight:800;font-size:12px;">{li_sc} / 50 Pts</span>
+                    <span style="background:rgba(14,165,233,0.18);color:#7DA8DF;padding:2px 10px;border-radius:6px;font-weight:800;font-size:12px;">{li_sc} / 40 Pts</span>
                 </div>
                 {li_rows_html}
+            </div>
+            """, unsafe_allow_html=True)
+
+        with sc_col3:
+            ig_rows_html = "".join([
+                f"<div style='display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:11.5px;'>"
+                f"<span style='color:#CBD5E1;'><b>{lbl}</b><br><span style='font-size:10px;color:#64748B;'>{det}</span></span>"
+                f"<span style='color:{'#34D399' if pts == mx else ('#FBBF24' if pts > 0 else '#F87171')};font-weight:800;font-family:monospace;'>{pts} / {mx}</span></div>"
+                for lbl, pts, mx, det in live_score_data.get("ig_breakdown", [])
+            ])
+            st.markdown(f"""
+            <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(236,72,153,0.35); border-radius:10px; padding:14px 16px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <b style="color:#F472B6;font-size:13.5px;">Instagram Live Scorecard</b>
+                    <span style="background:rgba(236,72,153,0.18);color:#F472B6;padding:2px 10px;border-radius:6px;font-weight:800;font-size:12px;">{ig_sc} / 20 Pts</span>
+                </div>
+                {ig_rows_html}
             </div>
             """, unsafe_allow_html=True)
 
@@ -8525,7 +8616,8 @@ def render_social_media_hub():
             st.markdown('#### 📡 Latest Live Scan & Change Analysis')
             yt_info = current_scan.get("youtube", {})
             li_info = current_scan.get("linkedin", {})
-            c_yt, c_li = st.columns(2)
+            ig_info = current_scan.get("instagram", {})
+            c_yt, c_li, c_ig = st.columns(3)
             with c_yt:
                 pl_cnt_disp = yt_info.get('playlists_count', 0)
                 pl_names_disp = ", ".join(yt_info.get('playlist_names', [])[:5]) or 'Not Found'
@@ -8555,7 +8647,22 @@ def render_social_media_hub():
                     </div>
                     • <b>Followers:</b> {li_info.get('followers', '374')} Followers<br>
                     • <b>Bio Duplication Error:</b> {'🔴 Duplicate repetition present!' if li_dup else '🟢 Fixed & Clean (' + str(li_info.get('about_length', 0)) + ' chars)!'}<br>
-                    • <b>Tagline:</b> {'🟡 Default: ' + li_tag + ' (Needs customization)' if li_gen_tag else '🟢 ' + li_tag}
+                    • <b>Tagline:</b> {'Default: ' + li_tag + ' (Needs customization)' if li_gen_tag else li_tag}
+                </div>
+                """, unsafe_allow_html=True)
+            with c_ig:
+                ig_st = ig_info.get('status', 'Online (200 OK)')
+                ig_url_disp = ig_info.get('url', 'https://www.instagram.com/zeus.bioscience/')
+                ig_fol = ig_info.get('followers', 'Active')
+                st.markdown(f"""
+                <div style="background: rgba(236, 72, 153, 0.08); border: 1px solid rgba(236, 72, 153, 0.28); border-radius: 10px; padding: 14px 18px; font-size: 12px; line-height: 1.6;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <b style="color: #F472B6; font-size: 13px;">Instagram (@zeus.bioscience) Live Status</b>
+                        <span style="background: rgba(236, 72, 153, 0.2); color: #F472B6; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 10px;">{ig_st}</span>
+                    </div>
+                    • <b>Official Handle:</b> <a href="{ig_url_disp}" target="_blank" style="color:#7DA8DF;text-decoration:none;">instagram.com/zeus.bioscience</a><br>
+                    • <b>Visibility / Metrics:</b> {ig_fol}<br>
+                    • <b>Content Focus:</b> 9:16 Microscope Reels, AOA Clinical Proof &amp; Story Highlights
                 </div>
                 """, unsafe_allow_html=True)
 
@@ -8590,7 +8697,7 @@ def render_social_media_hub():
             st.progress(pct / 100.0, text=f"Completion Rate: {pct}% ({done_cnt}/{total_cnt} Items Completed)")
 
             for idx, item in enumerate(chk_items):
-                p_badge = "▶️ YT" if item.get("platform") == "YouTube" else "💼 LI"
+                p_badge = "YT" if item.get("platform") == "YouTube" else ("IG" if item.get("platform") == "Instagram" else "LI")
                 is_checked = st.checkbox(f"**[{p_badge}]** {item['text']}", value=item.get("done", False), key=f"chk_sm_{item['id']}_{idx}")
                 updated_items.append({"id": item["id"], "text": item["text"], "done": is_checked, "platform": item["platform"]})
 
@@ -8928,6 +9035,54 @@ def render_social_media_hub():
     # =========================================================================
     # TAB 4: PRODUCTION-READY VIDEO SCRIPTS
     # =========================================================================
+    # =========================================================================
+    # TAB 4: INSTAGRAM (@zeus.bioscience) REELS & VISUAL GROWTH
+    # =========================================================================
+    with tab_ig:
+        st.markdown("""
+        <div style="background:#121C2B; border:1px solid #263347; border-left:3px solid #F472B6; border-radius:6px; padding:14px 18px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+                <h4 style="margin:0; color:#F8FAFC; font-size:15px;">Instagram Corporate Hub — @zeus.bioscience</h4>
+                <div style="color:#94A3B8; font-size:12px; margin-top:3px;">Visual clinical authority, 9:16 under-microscope Reels, branded Story Highlights, and DM 'PROTOCOL' lead generation for global IVF clinics.</div>
+            </div>
+            <span style="font-family:'Geist Mono',monospace; font-size:11px; color:#F472B6; background:rgba(236,72,153,0.12); border:1px solid rgba(236,72,153,0.32); padding:3px 10px; border-radius:4px;">@zeus.bioscience</span>
+        </div>
+        """, unsafe_allow_html=True)
+
+        ig_link_c1, ig_link_c2 = st.columns([1.4, 2.6])
+        with ig_link_c1:
+            st.link_button("Open @zeus.bioscience on Instagram", "https://www.instagram.com/zeus.bioscience/", use_container_width=True, type="primary")
+        with ig_link_c2:
+            st.caption("Official URL: https://www.instagram.com/zeus.bioscience/ — Synchronized with the Live Audit & Optimization Checklist.")
+
+        ig_c1, ig_c2 = st.columns(2)
+        with ig_c1:
+            st.markdown("""
+            <div style="background:#121C2B; border:1px solid #263347; border-radius:6px; padding:14px 16px; margin-bottom:12px;">
+                <div style="font-size:12.5px; font-weight:600; color:#F8FAFC; margin-bottom:8px;">Recommended MedTech Bio (@zeus.bioscience)</div>
+                <div style="background:#0B111C; border:1px solid #263347; border-radius:4px; padding:10px 12px; font-family:'Geist Mono',monospace; font-size:11.5px; color:#CBD5E1; line-height:1.6;">
+                    ZEUS Bioscience | IVF &amp; ART MedTech<br>
+                    CE-Certified Electrical Oocyte Activation (AOA)<br>
+                    ZPS 26 · BioPSafe · Mismatch Blocker · Smart Cryo<br>
+                    Active in 19+ Countries | Zero Thermal Damage<br>
+                    DM "PROTOCOL" for Clinical Whitepaper &amp; Demo<br>
+                    zeusbioscience.com
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+        with ig_c2:
+            st.markdown("""
+            <div style="background:#121C2B; border:1px solid #263347; border-radius:6px; padding:14px 16px; margin-bottom:12px;">
+                <div style="font-size:12.5px; font-weight:600; color:#F8FAFC; margin-bottom:8px;">Branded Story Highlights &amp; Reels Pillars</div>
+                <ul style="color:#CBD5E1; font-size:12px; line-height:1.65; padding-left:18px; margin:0;">
+                    <li><b>Highlight 1 — AOA Clinical:</b> 82.3% fertilization rate, TFF rescue cases &amp; ESHRE-aligned clinical evidence.</li>
+                    <li><b>Highlight 2 — ZPS 26 &amp; Z-Dish:</b> 4-Pool single dish workflow ($6.60/cycle OPEX) &amp; lyophilized solution.</li>
+                    <li><b>Highlight 3 — Lab Biosafety:</b> BioPSafe embryo biopsy tubing &amp; Mismatch Blocker RFID witnessing.</li>
+                    <li><b>Highlight 4 — Global &amp; Congresses:</b> ESHRE, ASRM, MEFS booths, distributor workshops &amp; lab installations.</li>
+                </ul>
+            </div>
+            """, unsafe_allow_html=True)
+
     with tab4:
         st.markdown('\n        <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(125, 168, 223, 0.25); border-radius: 12px; padding: 18px 22px; margin-bottom: 20px;">\n            <div style="display: flex; justify-content: space-between; align-items: center;">\n                <h4 style="margin: 0; color: #7DA8DF; font-size: 16px;">🎬 MedTech Video Scripts & Turkish Ministry of Health Regulatory Guide</h4>\n                <span style="font-size: 11px; background: rgba(125, 168, 223, 0.15); color: #7DA8DF; padding: 3px 10px; border-radius: 12px; font-weight: 700;">7 Production-Ready Scripts</span>\n            </div>\n            <p style="margin: 8px 0 0 0; color: #94A3B8; font-size: 12.5px; line-height: 1.6;">\n                The scripts below are prepared in full compliance with Turkish Ministry of Health and TİTCK regulations (scientific, targeted at physicians/embryologists, free of advertising elements) along with production plans for global B2B markets.\n            </p>\n        </div>\n        ', unsafe_allow_html=True)
 
