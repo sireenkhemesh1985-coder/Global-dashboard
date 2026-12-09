@@ -658,22 +658,39 @@ st.markdown("""
     }
 
     .stTabs [data-baseweb="tab-list"] {
-        gap: 4px !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+        height: auto !important;
+        overflow: visible !important;
         background: var(--zg-sidebar) !important;
-        padding: 4px !important;
+        padding: 6px !important;
         border-radius: var(--zg-radius-md) !important;
         border: 1px solid var(--zg-border) !important;
         box-shadow: none !important;
     }
     .stTabs [data-baseweb="tab"] {
+        flex: 0 0 auto !important;
+        height: auto !important;
+        min-height: 36px !important;
+        white-space: nowrap !important;
+        overflow: visible !important;
         border-radius: var(--zg-radius-sm) !important;
-        padding: 5px 12px !important;
+        padding: 7px 14px !important;
         color: var(--zg-text-muted) !important;
         font-size: 12.5px !important;
         font-weight: 500 !important;
+        line-height: 1.3 !important;
         background: transparent !important;
         border: 1px solid transparent !important;
         transition: var(--zg-transition) !important;
+    }
+    .stTabs [data-baseweb="tab"] p {
+        white-space: nowrap !important;
+        margin: 0 !important;
+        font-size: 12.5px !important;
+        line-height: 1.3 !important;
     }
     .stTabs [data-baseweb="tab"]:hover {
         color: var(--zg-silver) !important;
@@ -25746,9 +25763,9 @@ elif active_view in ['Multi-Country Benchmarking Matrix', '⬡ Multi-Country Com
             '📋 Benchmark Scorecard',
             '🎯 Clinic & Distributor Radar',
             '🔬 Device Portfolio Desk',
-            "🚀 B2B Pazarlama & LinkedIn",
-            '🏛️ Health Regulations & Regulatory Authority',
-            '⚔️ Competitor Benchmark & Contract'
+            '🚀 B2B Marketing & LinkedIn',
+            '🏛️ Health Regulations',
+            '⚔️ Competitor & Contracts'
         ])
 
         with comp_tab1:
