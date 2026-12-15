@@ -33,6 +33,13 @@ from zeus_viral_predictor import (
     evaluate_video_virality,
     simulate_ab_audience,
 )
+from zeus_customer_behavior import (
+    ZEUS_PRODUCT_PROFILES,
+    DEMOGRAPHIC_PERSONA_TEMPLATES,
+    run_synthetic_market_research,
+    analyze_customer_behavior_and_psychology,
+    evaluate_market_segments_jtbd,
+)
 from zeus_reel_studio import (
     ELEVENLABS_VOICES,
     ELEVENLABS_MODELS,
@@ -10050,7 +10057,8 @@ with st.sidebar:
                 'Verified Decision-Maker & Customer Radar',
                 'Customs, Import & Bioethics Regulatory Map',
                 'Public Tenders & Specifications (14 Tenders, $3.85M)',
-                'Cultural Negotiation Playbook & Business Protocol'
+                'Cultural Negotiation Playbook & Business Protocol',
+                'Customer Behavior & Market Fit (SSR, Psychology & JTBD)'
             ]
         },
         '02 / Strategic Decision Center & Risk': {
@@ -19809,7 +19817,8 @@ ZEUS_HUB_SUBVIEWS = {
     '01 / Market Intelligence & Country Analysis': [
         'Single-Country 360° Dossier',
         'Multi-Country Benchmarking Matrix',
-        'Global Regulatory & Tender Guide'
+        'Global Regulatory & Tender Guide',
+        'Customer Behavior & Market Fit'
     ],
     '02 / Strategic Decision Center & Risk': [
         'Competitor Analysis & RFID Trap Breaker',
@@ -32663,6 +32672,204 @@ elif active_view in ['Partner Scorecards & Data Desk', '📋 Partner Scorecards,
 # ==============================================================================
 elif active_view in ['Corporate Medical Communications Studio', '📢 MedTech Corporate Communications & Content Studio', '📢 MedTech Social Media & Content Studio', '📱 MedTech Social Media & B2B Outreach', "📱 Global Social Media & B2B Marketing"]:
     render_social_media_hub()
+
+elif active_view == 'Customer Behavior & Market Fit':
+    st.markdown('''
+    <div style="background:#121C2B;border:1px solid #263347;border-left:4px solid #7DA8DF;border-radius:10px;padding:18px 22px;margin-bottom:16px;">
+        <div style="font-size:11px;font-weight:700;color:#7DA8DF;letter-spacing:0.08em;text-transform:uppercase;">ZEUS BEHAVIORAL INTELLIGENCE ENGINE</div>
+        <h2 style="margin:4px 0 6px 0;color:#F8FAFC;font-size:22px;font-weight:700;">Customer Behavior, Synthetic Market Research &amp; JTBD Fit</h2>
+        <div style="color:#94A3B8;font-size:13px;">
+            Country &amp; demographic purchase-intent simulation (SSR 5-Point Likert), customer voice &amp; psychology diagnostics, and Jobs-to-be-Done segment fit scoring.
+        </div>
+    </div>
+    ''', unsafe_allow_html=True)
+
+    cb_t1, cb_t2, cb_t3 = st.tabs([
+        "1. Synthetic Market Research (Country & Demography)",
+        "2. Customer Research & Marketing Psychology",
+        "3. Product & Segment Fit (JTBD Matrix)"
+    ])
+
+    all_countries = sorted(list(GLOBAL_COUNTRY_BUYING_BEHAVIOR.keys())) if "GLOBAL_COUNTRY_BUYING_BEHAVIOR" in globals() else ["Germany", "Egypt", "Saudi Arabia", "UAE", "Turkey", "Brazil"]
+    prod_list = list(ZEUS_PRODUCT_PROFILES.keys())
+    demo_list = list(DEMOGRAPHIC_PERSONA_TEMPLATES.keys())
+
+    with cb_t1:
+        st.markdown("#### Country & Demographic Purchase-Intent Test (SSR Methodology)")
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            cb_country = st.selectbox("Target Country:", all_countries, index=all_countries.index("Germany") if "Germany" in all_countries else 0, key="cb_ssr_country")
+        with c2:
+            cb_demo = st.selectbox("Clinic / Buyer Demography:", demo_list, key="cb_ssr_demo")
+        with c3:
+            cb_prod = st.selectbox("ZEUS Product:", prod_list, key="cb_ssr_prod")
+
+        c4, c5 = st.columns([2, 1])
+        with c4:
+            cb_q = st.selectbox("Research Question:", ["Purchase Intent", "Pricing Acceptability", "Clinical Appeal", "Regulatory & Tender Fit"], key="cb_ssr_q")
+        with c5:
+            cb_price_mod = st.slider("Price Modifier (% vs. List)", -25, 25, 0, step=5, key="cb_ssr_price")
+
+        cb_concept = st.text_area(
+            "Product Concept / Offer Hook (Optional):",
+            value=f"{cb_prod}: {ZEUS_PRODUCT_PROFILES[cb_prod]['anchor_value']} ({ZEUS_PRODUCT_PROFILES[cb_prod]['price_anchor']})",
+            height=72,
+            key="cb_ssr_concept"
+        )
+
+        cb_info = GLOBAL_COUNTRY_BUYING_BEHAVIOR.get(cb_country, {}) if "GLOBAL_COUNTRY_BUYING_BEHAVIOR" in globals() else {}
+        ssr_res = run_synthetic_market_research(
+            country=cb_country,
+            demographic_segment=cb_demo,
+            product_name=cb_prod,
+            research_question=cb_q,
+            concept_note=cb_concept,
+            price_modifier_pct=cb_price_mod,
+            country_behavior=cb_info,
+        )
+
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Mean Likert Score", f"{ssr_res['overall_mean_likert']} / 5.00")
+        m2.metric("Top-2-Box Purchase Intent", f"{ssr_res['top2_box_pct']}%")
+        m3.metric("Bottom-2-Box Friction", f"{ssr_res['bottom2_box_pct']}%")
+        m4.metric("Panel Size", f"{len(ssr_res['personas'])} Personas")
+
+        pmf_df = pd.DataFrame({
+            "Likert Rating": ["1 - Definitely Not", "2 - Probably Not", "3 - Neutral", "4 - Probably Buy", "5 - Definitely Buy"],
+            "Probability (%)": [round(x * 100, 1) for x in ssr_res["pmf"]]
+        })
+        fig_pmf = px.bar(
+            pmf_df,
+            x="Likert Rating",
+            y="Probability (%)",
+            text="Probability (%)",
+            title=f"SSR Likert Probability Distribution — {cb_country} ({cb_demo})",
+            color="Probability (%)",
+            color_continuous_scale=["#334155", "#7DA8DF", "#10B981"],
+        )
+        fig_pmf.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="#0B111C",
+            font=dict(color="#CBD5E1"),
+            height=300,
+            margin=dict(l=20, r=20, t=42, b=20),
+            coloraxis_showscale=False,
+        )
+        st.plotly_chart(fig_pmf, use_container_width=True)
+
+        st.markdown(f"**Cultural Calibration ({cb_country}):** Proof Point: `{ssr_res['cultural_calibration']['primary_proof_point']}` | Bargaining: `{ssr_res['cultural_calibration']['bargaining_culture']}`")
+        persona_df = pd.DataFrame([
+            {
+                "Persona": r["Persona"],
+                "Demography / Tier": r["Demography / Tier"],
+                "Adoption": r["Adoption Profile"],
+                "Mean (1-5)": r["Mean Likert (1-5)"],
+                "Top-2-Box %": r["Top-2-Box (%)"],
+                "Stance": r["Stance"],
+                "Synthetic Verbatim": r["Synthetic Verbatim"],
+            }
+            for r in ssr_res["personas"]
+        ])
+        st.dataframe(persona_df, use_container_width=True, hide_index=True)
+
+    with cb_t2:
+        st.markdown("#### Voice of Customer, Review Mining & Marketing Psychology")
+        cp1, cp2 = st.columns(2)
+        with cp1:
+            psy_prod = st.selectbox("Product Under Review:", prod_list, key="cb_psy_prod")
+        with cp2:
+            psy_country = st.selectbox("Market Context:", all_countries, index=all_countries.index("Saudi Arabia") if "Saudi Arabia" in all_countries else 0, key="cb_psy_country")
+
+        preset_samples = {
+            "RFID OPEX & Switching Hesitation": "Our clinic is locked into RI Witness and paying $15,000/year in RFID tags, but our embryologists hesitate to switch because retraining takes time and we cannot risk any workflow disruption during peak cycles.",
+            "TFF Safety & Chemical Ionophore Objection": "We had 4 Total Fertilization Failure (TFF) cases last quarter. Chemical ionophore A23187 feels risky and unstandardized, yet our procurement committee asks why electrical AOA CAPEX is worth it compared to manual repeat ICSI.",
+            "Tender & Regulatory Audit Feedback": "Distributor notes: Public hospitals require CE Class IIa documentation and peer-reviewed ESHRE studies before accepting new biopsy or vitrification consumables into the tender specification."
+        }
+        selected_preset = st.selectbox("Load Sample Customer Feedback / Field Note:", list(preset_samples.keys()), key="cb_psy_preset")
+        raw_feedback = st.text_area(
+            "Paste Customer Reviews, Embryologist Quotes, Sales Call Notes, or Objections:",
+            value=preset_samples[selected_preset],
+            height=115,
+            key="cb_psy_text"
+        )
+
+        psy_res = analyze_customer_behavior_and_psychology(raw_feedback, psy_prod, psy_country)
+
+        j1, j2, j3 = st.columns(3)
+        j1.info(f"**Functional JTBD:** {psy_res['jtbd']['functional_job']}")
+        j2.info(f"**Emotional JTBD:** {psy_res['jtbd']['emotional_job']}")
+        j3.info(f"**Social JTBD:** {psy_res['jtbd']['social_job']}")
+
+        det1, det2 = st.columns(2)
+        with det1:
+            st.markdown("**Extracted Pain Points & Triggers**")
+            for p in psy_res["pains"]:
+                st.markdown(f"- **Pain:** {p}")
+            for t in psy_res["triggers"]:
+                st.markdown(f"- **Trigger:** {t}")
+            for o in psy_res["objections"]:
+                st.markdown(f"- **Objection:** {o}")
+        with det2:
+            st.markdown("**Exact Customer Vocabulary & Alternatives**")
+            for q in psy_res["customer_language"]:
+                st.markdown(f'- `"{q}"`')
+            st.markdown(f"- **Alternatives Considered:** {', '.join(psy_res['alternatives_considered'])}")
+
+        st.markdown("**Active Marketing Psychology Models & Ethical Counter-Playbook**")
+        for m in psy_res["psychology_models"]:
+            st.markdown(f'''
+            <div style="background:#0B111C;border:1px solid #263347;border-radius:8px;padding:12px 14px;margin-bottom:8px;">
+                <div style="color:#7DA8DF;font-weight:700;font-size:13px;">{m['model']}</div>
+                <div style="color:#94A3B8;font-size:12px;margin-top:3px;"><strong>Psychology:</strong> {m['mechanism']}</div>
+                <div style="color:#E2E8F0;font-size:12.5px;margin-top:4px;"><strong>MedTech Application:</strong> {m['application']}</div>
+            </div>
+            ''', unsafe_allow_html=True)
+
+        st.success(f"**Recommended Counter-Pitch:** {psy_res['recommended_counter_pitch']}")
+
+    with cb_t3:
+        st.markdown("#### Product & Segment Fit Matrix (Jobs-to-Be-Done Analysis)")
+        s1, s2, s3 = st.columns(3)
+        with s1:
+            seg_prod = st.selectbox("Select ZEUS Product:", prod_list, key="cb_seg_prod")
+        with s2:
+            seg_country = st.selectbox("Target Market:", all_countries, index=all_countries.index("Egypt") if "Egypt" in all_countries else 0, key="cb_seg_country")
+        with s3:
+            seg_cycles = st.number_input("Estimated Annual IVF Cycles in Market:", min_value=1000, max_value=500000, value=25000, step=1000, key="cb_seg_cycles")
+
+        seg_rows = evaluate_market_segments_jtbd(seg_prod, seg_country, int(seg_cycles))
+        seg_df = pd.DataFrame(seg_rows)
+
+        fig_seg = px.bar(
+            seg_df,
+            x="Fit Score",
+            y="Segment",
+            orientation="h",
+            text="Fit Score",
+            color="Fit Score",
+            color_continuous_scale=["#334155", "#7DA8DF", "#10B981"],
+            title=f"Segment Product-Fit Score (0-100) — {seg_prod} in {seg_country}"
+        )
+        fig_seg.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="#0B111C",
+            font=dict(color="#CBD5E1"),
+            height=300,
+            margin=dict(l=20, r=20, t=42, b=20),
+            yaxis=dict(autorange="reversed"),
+            coloraxis_showscale=False,
+        )
+        st.plotly_chart(fig_seg, use_container_width=True)
+        st.dataframe(seg_df, use_container_width=True, hide_index=True)
+
+        csv_bytes = seg_df.to_csv(index=False).encode("utf-8")
+        st.download_button(
+            "Download Segment & JTBD Matrix (CSV)",
+            data=csv_bytes,
+            file_name=f"zeus_jtbd_segments_{seg_country.lower().replace(' ', '_')}.csv",
+            mime="text/csv",
+            key="dl_cb_segments_csv"
+        )
 
 elif active_view in [
     'Global Regulatory & Tender Guide', '⌖ Global Regulations & Tenders Guide',
