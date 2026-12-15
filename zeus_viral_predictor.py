@@ -8,6 +8,7 @@ with MedTech B2B video/script scoring (0-100), concrete evaluation, and optimiza
 import json
 import os
 import re
+from typing import Any, Dict, List
 import numpy as np
 from statsmodels.stats.proportion import proportions_ztest
 
