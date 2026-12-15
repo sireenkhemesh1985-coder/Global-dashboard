@@ -188,3 +188,169 @@ def simulate_ab_audience(version_a: str, version_b: str, platform: str, n_users:
         "counts_a": {"likes": la, "comments": ca, "shares": sa, "quotes": qa},
         "counts_b": {"likes": lb, "comments": cb, "shares": sb, "quotes": qb},
     }
+
+
+def analyze_video_dopamine_retention(
+    script_text: str,
+    platform: str = "Instagram Reels",
+    duration_sec: float = 30.0,
+    has_music: bool = True,
+    has_captions: bool = True,
+    has_zoom_cuts: bool = True,
+) -> Dict[str, Any]:
+    """
+    Dopamine-curve second-by-second retention & drop-off analyzer for MedTech/Gen-Art videos.
+    Predicts where viewers drop off, whether the video will succeed ('Basaracak mi?'),
+    reconstructs weak spots, and outputs a second-by-second Director Edit Sheet (Zoom, Music, Graphics).
+    """
+    text = (script_text or "").strip()
+    lower = text.lower()
+    dur = max(12, min(120, int(round(duration_sec or 30.0))))
+
+    has_strong_hook = any(
+        k in lower
+        for k in [
+            "?", "ne kaybeder", "kaybedersiniz", "stop", "never", "82.3%", "8.5%",
+            "0%", "tff", "microscope", "mikroskop", "shock", "mistake", "hata", "nasil", "nasıl",
+        ]
+    )
+    has_voss = any(k in lower for k in ["nasıl", "nasil", "ne ", "how ", "what ", "?"])
+    has_cta = any(k in lower for k in ["comment", "yorum", "protocol", "genart", "dm", "link", "kaydet", "save"])
+    has_proof = any(k in lower for k in ["ce ", "mdr", "82.3", "iso", "eshre", "clinical", "klinik", "zps", "aoa", "rfid"])
+
+    # Simulate second-by-second retention curve [0..dur]
+    seconds = list(range(0, dur + 1))
+    retention = [100.0]
+    hook_drop = 14.0 if has_strong_hook else 31.0
+    mid_decay = 0.65 if (has_zoom_cuts and has_captions) else 1.35
+    music_boost = 0.0 if has_music else 0.45
+
+    for s in seconds[1:]:
+        prev = retention[-1]
+        if s <= 3:
+            step_drop = hook_drop / 3.0
+        elif s <= max(6, int(dur * 0.35)):
+            step_drop = (1.1 + music_boost) if not has_proof else (0.55 + music_boost * 0.5)
+        elif s <= max(12, int(dur * 0.72)):
+            step_drop = mid_decay + (0.0 if has_voss else 0.45)
+        else:
+            step_drop = (0.5 if has_cta else 1.15)
+        retention.append(round(max(8.0, prev - step_drop), 1))
+
+    completion_pct = retention[-1]
+    three_sec_hold = retention[min(3, len(retention) - 1)]
+
+    # Identify worst drop-off windows
+    drop_points: List[Dict[str, Any]] = []
+    if not has_strong_hook:
+        drop_points.append({
+            "second_window": "00:00 - 00:03",
+            "estimated_loss_pct": round(100.0 - three_sec_hold, 1),
+            "reason": "İlk 3 saniyede görsel şok veya 'Ne Kaybeder?' merak boşluğu yok; izleyici kaydırıp geçiyor.",
+            "fix": "Açılışı logo/tanıtımla değil, mikroskop altında hücre/ICSI yakın planı + 'Gen-Art'ta tedavi olmazsanız NE KAYBEDERSİNİZ?' kancasıyla başlatın.",
+        })
+    if not has_zoom_cuts or not has_captions:
+        t_mid = max(4, int(dur * 0.25))
+        drop_points.append({
+            "second_window": f"00:{t_mid:02d} - 00:{min(dur, t_mid + 6):02d}",
+            "estimated_loss_pct": 14.5,
+            "reason": "Görsel ritim (pattern interrupt) ve dinamik altyazı eksikliği nedeniyle dopamin düşüşü.",
+            "fix": "Her 3-4 saniyede bir %115 -> %130 punch-in zoom, B-roll kesmesi ve 3 kelimelik vurgulu neon altyazı ekleyin.",
+        })
+    if not has_voss:
+        t_voss = max(8, int(dur * 0.55))
+        drop_points.append({
+            "second_window": f"00:{t_voss:02d} - 00:{min(dur, t_voss + 5):02d}",
+            "estimated_loss_pct": 11.2,
+            "reason": "Orta bölümde pasif bilgi aktarımı; izleyiciyi duygusal olarak bağlayan Chris Voss kalibre sorusu eksik.",
+            "fix": "Tam bu saniyede müziği 0.5 sn susturun ve 'Bir başarısız siklus daha zamanınızı ve umudunuzu nasıl etkiler?' sorusunu sorun.",
+        })
+    if not has_cta:
+        t_end = max(dur - 5, 10)
+        drop_points.append({
+            "second_window": f"00:{t_end:02d} - 00:{dur:02d}",
+            "estimated_loss_pct": 9.8,
+            "reason": "Video sonunda tek hamlelik (1-Thumb) net bir aksiyon çağrısı yok; izleyici etkileşim vermeden çıkıyor.",
+            "fix": "Son 4 saniyede 'Klinik değerlendirme için yoruma GENART / PROTOCOL yazın' CTA kartını ekrana sabitleyin.",
+        })
+
+    if not drop_points:
+        drop_points.append({
+            "second_window": f"00:{max(6, int(dur * 0.45)):02d} - 00:{min(dur, int(dur * 0.60)):02d}",
+            "estimated_loss_pct": 5.4,
+            "reason": "Doğal orta-video dikkat gevşemesi (minimal risk).",
+            "fix": "Bu noktaya mikroskop B-roll geçişi + %82.3 2PN animasyonlu sayaç grafiği ekleyerek %60+ tamamlama oranını kilitleyin.",
+        })
+
+    # Verdict: Basaracak mi?
+    if completion_pct >= 52.0 and three_sec_hold >= 82.0:
+        verdict = "BASARACAK (Yuksek Viral & Tamamlama Potansiyeli)"
+        verdict_color = "#10B981"
+    elif completion_pct >= 36.0:
+        verdict = "ORTA / KURGU IYILESTIRMESI GEREKLI"
+        verdict_color = "#F59E0B"
+    else:
+        verdict = "BASARAMAYABILIR — ZAYIF YERLERI YENIDEN KURGULAYIN"
+        verdict_color = "#EF4444"
+
+    # Second-by-second Director Edit Sheet (Zoom, Music, Graphics, Dopamine Trigger)
+    s1 = max(3, int(round(dur * 0.12)))
+    s2 = max(s1 + 3, int(round(dur * 0.36)))
+    s3 = max(s2 + 3, int(round(dur * 0.65)))
+    s4 = max(s3 + 3, int(round(dur * 0.85)))
+
+    director_timeline = [
+        {
+            "Zaman": f"00:00 - 00:{s1:02d}",
+            "Bolum": "1. Dopamin Kancasi (Hook)",
+            "Kamera / Zoom": "Mikroskop makro yakin cekim + 0.3 sn hizli %125 punch-in zoom",
+            "Muzik & SFX": "Sub-bass whoosh + keskin kamera deklansor sesi, yuksek tempo giris",
+            "Grafik & Altyazi": "Buyuk neon sari/beyaz 3 kelimelik altyazi + 'NE KAYBEDERSINIZ?' basligi",
+            "Dopamin Tetikleyici": "Ilk 1.5 saniyede gorsel sok + kayiptan kacinma (Loss Aversion) merak boslugu",
+        },
+        {
+            "Zaman": f"00:{s1:02d} - 00:{s2:02d}",
+            "Bolum": "2. Sorun & Eylemsizlik Bedeli",
+            "Kamera / Zoom": "2 farkli aci kesmesi (Doktor/Embriyolog + Lab B-Roll), %110 yavas zoom-in",
+            "Muzik & SFX": "Ritim sabitlenir, kalp atisi/klinik nabiz alt sesi (-14 dB)",
+            "Grafik & Altyazi": "Karsilastirma karti: Standart Protokol vs. Gen-Art / ZEUS ZPS 26",
+            "Dopamin Tetikleyici": "3-4 saniyede bir kadraj degisimi ile dikkat sifirlama (Pattern Interrupt)",
+        },
+        {
+            "Zaman": f"00:{s2:02d} - 00:{s3:02d}",
+            "Bolum": "3. Kanit & Chris Voss Kirilma Ani",
+            "Kamera / Zoom": "Yuz yakin plan (%130) + veri grafigi split-screen",
+            "Muzik & SFX": "Muzik 0.5 sn kesilir (Sessizlik Vurgusu), ardindan yukselen synth drop",
+            "Grafik & Altyazi": "Animasyonlu sayac: '%82.3 2PN / Sifir Termal Hasar / CE Class IIa'",
+            "Dopamin Tetikleyici": "Chris Voss Calibrated Question ('Bir basarisiz siklus daha neye mal olur?')",
+        },
+        {
+            "Zaman": f"00:{s3:02d} - 00:{s4:02d}",
+            "Bolum": "4. Cozum & Otorite Kapanisi",
+            "Kamera / Zoom": "Temiz klinik ortam genis aci -> %115 yumusak zoom-out",
+            "Muzik & SFX": "Guven veren sicak piyano/ambient yukselis",
+            "Grafik & Altyazi": "Gen-Art & ZEUS akreditasyon rozetleri (CE Class IIa / ISO 13485)",
+            "Dopamin Tetikleyici": "Bilissel rahatlama + net bilimsel guven transferi",
+        },
+        {
+            "Zaman": f"00:{s4:02d} - 00:{dur:02d}",
+            "Bolum": "5. 1-Thumb CTA (Son 4 Saniye)",
+            "Kamera / Zoom": "Sabit odakli portre veya dongu (loop) baslangic karesine baglanti",
+            "Muzik & SFX": "Temiz final ding / bildirim SFX",
+            "Grafik & Altyazi": "Alt guvenli bolgede (Safe-Zone) 'Yoruma GENART / PROTOCOL yaz' butonu",
+            "Dopamin Tetikleyici": "Loop kapanis: Son cumle ilk saniyeye baglanarak tekrar izleme tetikler",
+        },
+    ]
+
+    return {
+        "platform": platform,
+        "duration_sec": dur,
+        "three_sec_hold_pct": three_sec_hold,
+        "predicted_completion_pct": completion_pct,
+        "verdict": verdict,
+        "verdict_color": verdict_color,
+        "seconds": seconds,
+        "retention_curve": retention,
+        "drop_points": drop_points,
+        "director_timeline": director_timeline,
+    }

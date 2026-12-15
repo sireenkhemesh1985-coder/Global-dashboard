@@ -32,6 +32,7 @@ st.set_page_config(
 from zeus_viral_predictor import (
     evaluate_video_virality,
     simulate_ab_audience,
+    analyze_video_dopamine_retention,
 )
 from zeus_customer_behavior import (
     ZEUS_PRODUCT_PROFILES,
@@ -39,6 +40,7 @@ from zeus_customer_behavior import (
     run_synthetic_market_research,
     analyze_customer_behavior_and_psychology,
     evaluate_market_segments_jtbd,
+    generate_genart_loss_aversion_and_voss_pack,
 )
 from zeus_reel_studio import (
     ELEVENLABS_VOICES,
@@ -9173,6 +9175,21 @@ def render_social_media_hub():
         st.markdown('\n        <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(125, 168, 223, 0.25); border-radius: 12px; padding: 18px 22px; margin-bottom: 20px;">\n            <div style="display: flex; justify-content: space-between; align-items: center;">\n                <h4 style="margin: 0; color: #7DA8DF; font-size: 16px;">🎬 MedTech Video Scripts & Turkish Ministry of Health Regulatory Guide</h4>\n                <span style="font-size: 11px; background: rgba(125, 168, 223, 0.15); color: #7DA8DF; padding: 3px 10px; border-radius: 12px; font-weight: 700;">7 Production-Ready Scripts</span>\n            </div>\n            <p style="margin: 8px 0 0 0; color: #94A3B8; font-size: 12.5px; line-height: 1.6;">\n                The scripts below are prepared in full compliance with Turkish Ministry of Health and TİTCK regulations (scientific, targeted at physicians/embryologists, free of advertising elements) along with production plans for global B2B markets.\n            </p>\n        </div>\n        ', unsafe_allow_html=True)
 
         # =========================================================================
+        # GEN-ART LOSS AVERSION ('NE KAYBEDER?') & CHRIS VOSS VIDEO/AD/BLOG HOOKS
+        # =========================================================================
+        with st.expander("Gen-Art 'Ne Kaybeder?' (Loss Aversion) + Chris Voss Calibrated Question Script & Ad/Blog Pack", expanded=False):
+            st.caption("Frame what the patient or clinic LOSES by not treating at Gen-Art, paired with Chris Voss 'How / What' Calibrated Questions for Reels, Ads, and Blog.")
+            v_c1, v_c2 = st.columns(2)
+            with v_c1:
+                v_aud = st.selectbox("Audience:", ["Patient / Couple (Gen-Art B2C)", "IVF Clinic / Embryologist (B2B)"], key="vid_ga_aud")
+            with v_c2:
+                v_top = st.selectbox("Protocol / Product:", ["Gen-Art IVF & ZEUS ZPS 26 (Electrical AOA)", "Gen-Art Witnessing & Mismatch Blocker (RFID)", "Gen-Art BioPSafe & PGT Biopsy"], key="vid_ga_top")
+            v_pack = generate_genart_loss_aversion_and_voss_pack(focus_topic=v_top, audience=v_aud)
+            st.text_area("0-30s Reels Voiceover (Loss Aversion + Chris Voss):", value=v_pack["video_pack"]["full_voiceover"], height=95, key="vid_ga_vo")
+            st.text_area("Meta / Instagram Ad Copy:", value=v_pack["ads_pack"]["meta_instagram_ad"], height=150, key="vid_ga_ad")
+            st.info(f"**Blog Opening:** {v_pack['blog_pack']['opening_paragraph']}")
+
+        # =========================================================================
         # ELEVENLABS + 9:16 REELS & VIDEO PRODUCTION STUDIO
         # =========================================================================
         with st.expander("ElevenLabs + 9:16 Reels & Video Production Studio (Generate .MP4 + AI Voiceover)", expanded=True):
@@ -9818,6 +9835,67 @@ ZEUS Bioscience Global Market Intelligence System (ZGMI)
 
             if vp_up_vid is not None:
                 st.video(vp_up_vid)
+
+        st.markdown("---")
+        st.markdown("#### Dopamine Retention Engine — Kaçıncı Saniyede Bırakıyor, Başaracak mı & Kurgusal İyileştirme")
+        st.caption("Second-by-second audience drop-off simulation, weak-spot reconstruction, and Director's Edit Sheet (when to zoom, cut music, and trigger graphics so viewers watch to the end).")
+
+        dp_c1, dp_c2 = st.columns([1, 2])
+        with dp_c1:
+            dp_has_zoom = st.checkbox("3-4s Pattern Interrupts (Zoom / B-Roll Cuts)", value=True, key="vp_dp_zoom")
+            dp_res = analyze_video_dopamine_retention(
+                vp_script,
+                platform=vp_platform,
+                duration_sec=float(vp_dur),
+                has_music=vp_has_aud,
+                has_captions=vp_has_cap,
+                has_zoom_cuts=dp_has_zoom,
+            )
+            st.markdown(f"""
+            <div style="background:#121C2B;border:1px solid #263347;border-left:4px solid {dp_res['verdict_color']};border-radius:8px;padding:12px 14px;margin-top:6px;">
+                <div style="font-size:10.5px;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;">Başaracak mı? (Completion Verdict)</div>
+                <div style="font-size:14px;font-weight:700;color:{dp_res['verdict_color']};margin-top:4px;">{dp_res['verdict']}</div>
+                <div style="color:#CBD5E1;font-size:12px;margin-top:6px;">
+                    <strong>3s Hook Hold:</strong> {dp_res['three_sec_hold_pct']}% &nbsp;|&nbsp;
+                    <strong>Predicted End Completion:</strong> {dp_res['predicted_completion_pct']}%
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        with dp_c2:
+            ret_df = pd.DataFrame({"Second (s)": dp_res["seconds"], "Audience Retention (%)": dp_res["retention_curve"]})
+            fig_ret = px.area(
+                ret_df,
+                x="Second (s)",
+                y="Audience Retention (%)",
+                title=f"Predicted Second-by-Second Retention Curve (0s – {dp_res['duration_sec']}s)",
+            )
+            fig_ret.update_traces(line_color="#7DA8DF", fillcolor="rgba(125, 168, 223, 0.18)")
+            fig_ret.update_layout(
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="#0B111C",
+                font=dict(color="#CBD5E1"),
+                height=240,
+                margin=dict(l=20, r=20, t=38, b=20),
+                yaxis=dict(range=[0, 105]),
+            )
+            st.plotly_chart(fig_ret, use_container_width=True)
+
+        st.markdown("**Zayıf Yerleri Kurgula (Drop-Off Hotspots & Script/Edit Fixes)**")
+        for dp_item in dp_res["drop_points"]:
+            st.markdown(f"""
+            <div style="background:#0B111C;border:1px solid #263347;border-left:3px solid #F59E0B;border-radius:6px;padding:10px 14px;margin-bottom:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="color:#FBBF24;font-weight:700;font-size:12.5px;">Drop-Off Window: {dp_item['second_window']}</span>
+                    <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#F87171;">-{dp_item['estimated_loss_pct']}% İzleyici Kaybı</span>
+                </div>
+                <div style="color:#94A3B8;font-size:12px;margin-top:4px;"><strong>Neden Bırakıyor?</strong> {dp_item['reason']}</div>
+                <div style="color:#E2E8F0;font-size:12.5px;margin-top:4px;"><strong>Kurgu Çözümü:</strong> {dp_item['fix']}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        st.markdown("**Director's Edit Sheet — Ne Zaman Ne Olmalı? (Zoom, Müzik & SFX, Grafik, Dopamin Tetikleyici)**")
+        st.dataframe(pd.DataFrame(dp_res["director_timeline"]), use_container_width=True, hide_index=True)
 
         st.markdown("---")
         st.markdown("#### A/B Script &amp; Hook Virality Simulator (Statistical Z-Test Confidence)")
@@ -32684,10 +32762,11 @@ elif active_view == 'Customer Behavior & Market Fit':
     </div>
     ''', unsafe_allow_html=True)
 
-    cb_t1, cb_t2, cb_t3 = st.tabs([
+    cb_t1, cb_t2, cb_t3, cb_t4 = st.tabs([
         "1. Synthetic Market Research (Country & Demography)",
         "2. Customer Research & Marketing Psychology",
-        "3. Product & Segment Fit (JTBD Matrix)"
+        "3. Product & Segment Fit (JTBD Matrix)",
+        "4. Gen-Art Loss Aversion & Chris Voss (Ads, Blog & Video)"
     ])
 
     all_countries = sorted(list(GLOBAL_COUNTRY_BUYING_BEHAVIOR.keys())) if "GLOBAL_COUNTRY_BUYING_BEHAVIOR" in globals() else ["Germany", "Egypt", "Saudi Arabia", "UAE", "Turkey", "Brazil"]
@@ -32870,6 +32949,54 @@ elif active_view == 'Customer Behavior & Market Fit':
             mime="text/csv",
             key="dl_cb_segments_csv"
         )
+
+    with cb_t4:
+        st.markdown("#### Gen-Art 'Ne Kaybeder?' (Loss Aversion) & Chris Voss Calibrated Questions — Ads, Blog & Video")
+        st.caption("Everyone else writes what the customer gains. Here we frame what the patient/clinic LOSES if they do NOT choose Gen-Art, paired with Chris Voss 'How / What' Calibrated Questions.")
+        g1, g2, g3 = st.columns(3)
+        with g1:
+            ga_audience = st.selectbox("Target Audience:", ["Patient / Couple (Gen-Art B2C)", "IVF Clinic / Embryologist (B2B)"], key="cb_ga_aud")
+        with g2:
+            ga_topic = st.selectbox("Focus Protocol / Product:", ["Gen-Art IVF & ZEUS ZPS 26 (Electrical AOA)", "Gen-Art Witnessing & Mismatch Blocker (RFID)", "Gen-Art BioPSafe & PGT Biopsy", "Gen-Art Smart Cryo & Vitrification"], key="cb_ga_topic")
+        with g3:
+            ga_country = st.selectbox("Target Market:", all_countries, index=all_countries.index("Turkey") if "Turkey" in all_countries else 0, key="cb_ga_country")
+
+        ga_pack = generate_genart_loss_aversion_and_voss_pack(focus_topic=ga_topic, audience=ga_audience, country=ga_country)
+
+        st.markdown("**1. Cost of Inaction Matrix ('Ne Kazanır?' vs. Gen-Art 'Ne Kaybeder?')**")
+        for l_item in ga_pack["losses"]:
+            st.markdown(f'''
+            <div style="background:#0B111C;border:1px solid #263347;border-left:3px solid #EF4444;border-radius:8px;padding:12px 14px;margin-bottom:8px;">
+                <div style="color:#F87171;font-weight:700;font-size:13px;">{l_item['dimension']}</div>
+                <div style="color:#64748B;font-size:11.5px;margin-top:3px;"><em>Conventional ('What You Gain'):</em> {l_item['conventional_gain']}</div>
+                <div style="color:#F8FAFC;font-size:13px;margin-top:5px;"><strong>Gen-Art Loss Frame ('Ne Kaybeder?'):</strong> {l_item['genart_loss_frame']}</div>
+                <div style="color:#94A3B8;font-size:12px;margin-top:3px;"><strong>EN:</strong> {l_item['en_frame']}</div>
+            </div>
+            ''', unsafe_allow_html=True)
+
+        st.markdown("**2. Chris Voss Calibrated Questions ('Nasıl' / 'Ne' — Never 'Neden')**")
+        for idx_q, q_txt in enumerate(ga_pack["voss_questions"], 1):
+            st.info(f"**Calibrated Question {idx_q}:** {q_txt}")
+
+        ch1, ch2, ch3 = st.tabs(["Reklam (Meta & Google Ads)", "Blog (SEO & Authority)", "Video / Reels Script (0-30s)"])
+        with ch1:
+            st.text_area("Meta / Instagram Loss-Aversion + Calibrated Question Ad Copy:", value=ga_pack["ads_pack"]["meta_instagram_ad"], height=210, key="cb_ga_ad_txt")
+            st.markdown("**Google Search RSA Headlines:**")
+            for h in ga_pack["ads_pack"]["google_search_rsa"]:
+                st.markdown(f"- `{h}`")
+        with ch2:
+            st.markdown(f"**Blog Title:** `{ga_pack['blog_pack']['title']}`")
+            st.markdown(f"**Meta Description:** {ga_pack['blog_pack']['meta_description']}")
+            st.markdown("**H1/H2 Outline:**")
+            for h_line in ga_pack["blog_pack"]["outline"]:
+                st.markdown(f"- {h_line}")
+            st.text_area("Blog Opening Hook (Loss Aversion + Chris Voss):", value=ga_pack["blog_pack"]["opening_paragraph"], height=120, key="cb_ga_blog_txt")
+        with ch3:
+            st.markdown(f"- **0-3s Hook:** {ga_pack['video_pack']['hook_0_3s']}")
+            st.markdown(f"- **3-18s Cost of Inaction:** {ga_pack['video_pack']['body_3_18s']}")
+            st.markdown(f"- **18-25s Chris Voss Calibrated Question:** {ga_pack['video_pack']['voss_bridge_18_25s']}")
+            st.markdown(f"- **25-30s CTA:** {ga_pack['video_pack']['cta_25_30s']}")
+            st.text_area("Full Voiceover Script (Copy to ElevenLabs Reels Studio):", value=ga_pack["video_pack"]["full_voiceover"], height=110, key="cb_ga_vid_txt")
 
 elif active_view in [
     'Global Regulatory & Tender Guide', '⌖ Global Regulations & Tenders Guide',

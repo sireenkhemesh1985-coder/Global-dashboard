@@ -373,3 +373,136 @@ def evaluate_market_segments_jtbd(
         },
     ]
     return sorted(segments, key=lambda x: x["Fit Score"], reverse=True)
+
+
+def generate_genart_loss_aversion_and_voss_pack(
+    focus_topic: str = "Gen-Art IVF & ZEUS ZPS 26 (Electrical AOA)",
+    audience: str = "Patient / Couple (Gen-Art B2C)",
+    country: str = "Turkey",
+    language: str = "TR + EN",
+) -> Dict[str, Any]:
+    """
+    Generates Gen-Art Loss-Aversion ('Ne Kaybeder?' / Cost of Inaction) messaging
+    combined with Chris Voss Calibrated Questions ('How' / 'What' / 'Nasil' / 'Ne')
+    across Ads, Blog, and Video/Reels.
+    """
+    is_b2b = "Clinic" in audience or "B2B" in audience or "Physician" in audience
+
+    if is_b2b:
+        losses = [
+            {
+                "dimension": "TFF Patient Churn & Reputation Loss",
+                "conventional_gain": "We improve fertilization rates.",
+                "genart_loss_frame": "Her TFF (Total Fertilization Failure) vakasında yalnızca bir siklusu değil, hastanın kliniğinize olan güvenini ve 3 yeni hasta referansını kaybedersiniz.",
+                "en_frame": "Every unrescued TFF cycle costs not just one embryo cohort, but patient trust and 3 downstream referrals.",
+            },
+            {
+                "dimension": "Hidden RFID & Consumable OPEX Drain",
+                "conventional_gain": "Save money with our witnessing system.",
+                "genart_loss_frame": "Eski RFID sistemine bağlı kaldığınız her yıl $15,000+ sarf kilidi ve $70,000 fazla cihaz maliyeti bütçenizden sessizce erir.",
+                "en_frame": "Every year locked into legacy RFID costs $15,000+ in tag OPEX and $70,000 in excess CAPEX.",
+            },
+            {
+                "dimension": "Chemical / Thermal Oocyte Stress Risk",
+                "conventional_gain": "Gentle electrical activation.",
+                "genart_loss_frame": "Standardize edilmemiş kimyasal iyonofor veya termal stresle kaybedilen her oosit, tekrarlanamayacak bir genetik şansın kaybıdır.",
+                "en_frame": "Every oocyte compromised by unstandardized chemical ionophores is an irreplaceable genetic opportunity lost.",
+            },
+        ]
+        voss_questions = [
+            "Kliniğinizde bir TFF vakası daha başarısız olduğunda, bunun hekim ekibinizin itibarı ve hasta devamlılığı üzerindeki etkisi nasıl oluyor?",
+            "Eski sistemin yıllık sarf kilidine $15,000 daha ödemeye devam etmek, yeni teknoloji yatırımlarınızı ne yönde kısıtlıyor?",
+            "Standartlaştırılmamış kimyasal aktivasyon yerine CE Class IIa sertifikalı sıfır termal hasar protokolüne geçmemek size yıllık kaç siklus kaybettiriyor?",
+            "How does another unexplained fertilization failure affect your clinic's patient retention and referral pipeline?",
+        ]
+    else:
+        losses = [
+            {
+                "dimension": "Geri Kazanılmaz Biyolojik Zaman & Yumurta Rezervi",
+                "conventional_gain": "Gen-Art ile yüksek gebelik şansı elde edin.",
+                "genart_loss_frame": "Gen-Art'ta kişiselleştirilmiş AOA ve ileri embriyoloji protokolüyle başlamadığınız her başarısız ay, geri döndürülemez biyolojik zaman ve yumurta rezervi kaybıdır.",
+                "en_frame": "Every month spent in an unoptimized standard cycle is irreplaceable biological time and ovarian reserve lost.",
+            },
+            {
+                "dimension": "Tekrarlayan Başarısız Denemelerin Finansal & Duygusal Yükü",
+                "conventional_gain": "İlk denemede başarı şansınızı artırın.",
+                "genart_loss_frame": "Döllenme sorununun kök nedenini çözmeden girilen her yeni tüp bebek denemesi, hem bütçenizi hem de umudunuzu gereksiz yere tüketir.",
+                "en_frame": "Entering another IVF cycle without solving the underlying activation bottleneck drains both your savings and emotional resilience.",
+            },
+            {
+                "dimension": "Güvenlik ve İzlenebilirlik Açığı Riski",
+                "conventional_gain": "Modern laboratuvar teknolojisi sunuyoruz.",
+                "genart_loss_frame": "Elektronik şahitlik (Mismatch Blocker) ve termal hasarsız aktivasyon olmayan bir süreçte, en değerli embriyolarınızı belirsizliğe bırakırsınız.",
+                "en_frame": "Without electronic witnessing and zero-thermal-damage activation, your most precious embryos remain exposed to avoidable lab risk.",
+            },
+        ]
+        voss_questions = [
+            "Sorunun tam olarak nerede olduğunu bilmeden bir tüp bebek denemesi daha yapmak, ailenizin duygusal gücünü ve zamanını nasıl etkiler?",
+            "Gen-Art'ta uygulanan kişiselleştirilmiş aktivasyon ve izlenebilirlik protokolünü ertelediğiniz her ay size neye mal oluyor?",
+            "Başka bir merkezde standart protokolü tekrarlamak yerine, ilk adımda tüm laboratuvar risklerini sıfırlamak sizin için neyi değiştirirdi?",
+            "What happens to your timeline if you go through another cycle without knowing whether oocyte activation was the missing link?",
+        ]
+
+    ads_pack = {
+        "meta_instagram_ad": (
+            f"[HOOK - LOSS AVERSION]\n"
+            f"Herkes 'ne kazanacağınızı' anlatır. Peki Gen-Art'ta tedavi olmadığınızda aslında NE KAYBEDERSİNİZ?\n\n"
+            f"[BODY]\n"
+            f"{losses[0]['genart_loss_frame']} {losses[1]['genart_loss_frame']}\n\n"
+            f"[CALIBRATED QUESTION - CHRIS VOSS]\n"
+            f"{voss_questions[0]}\n\n"
+            f"[CTA]\n"
+            f"Zamanınızı ve şansınızı standart protokollere bırakmayın. Ön değerlendirme için 'GENART' yazın."
+        ),
+        "google_search_rsa": [
+            "Gen-Art'ta Tedavi Olmazsanız Ne Kaybedersiniz?",
+            "Zamanınızı Standart Denemelere Harcamayın",
+            "TFF ve Döllenme Kaybına Son — Gen-Art Protokolü",
+            "Neden Bir Başarısız Siklus Daha Bekleyesiniz?",
+        ],
+    }
+
+    blog_pack = {
+        "title": f"Gen-Art'ta Tedavi Olmazsanız Ne Kaybedersiniz? ({focus_topic} Perspektifi)",
+        "meta_description": "Çoğu klinik yalnızca kazanımları anlatır. Peki yanlış veya eksik protokol seçtiğinizde kaybettiğiniz biyolojik zaman, maliyet ve güvenin gerçek bedeli nedir?",
+        "outline": [
+            "H1: Kazanımların Ötesi — Eylemsizliğin ve Standart Protokolün Gizli Maliyeti",
+            "H2: 1. Kayıp: Geri Döndürülemez Biyolojik Zaman ve Rezerv Erozyonu",
+            "H2: 2. Kayıp: Tekrarlayan Siklusların Finansal ve Psikolojik Faturası",
+            "H2: 3. Kayıp: Kimyasal/Termal Risk vs. Sıfır Hasarlı CE Class IIa Teknolojisi",
+            "H2: Kendinize Sormanız Gereken 3 Kritik Soru (Chris Voss Calibrated Questions)",
+            "CTA: Gen-Art Uzman Değerlendirme Randevusu / Klinik Dosya Talebi",
+        ],
+        "opening_paragraph": (
+            f"Tüp bebek ve ileri üreme tıbbında neredeyse her platform size 'neler kazanacağınızı' vaat eder. "
+            f"Oysa klinik gerçeklikte asıl belirleyici olan, doğru adımı atmadığınızda **neler kaybettiğinizdir**: "
+            f"{losses[0]['genart_loss_frame']} {voss_questions[0]}"
+        ),
+    }
+
+    video_pack = {
+        "hook_0_3s": "Herkes size ne kazanacağınızı anlatıyor. Peki Gen-Art'ta tedavi olmazsanız NE KAYBEDERSİNİZ?",
+        "body_3_18s": (
+            f"{losses[0]['genart_loss_frame']} "
+            f"Üstelik {losses[1]['genart_loss_frame']}"
+        ),
+        "voss_bridge_18_25s": voss_questions[0],
+        "cta_25_30s": "Bir sonraki döngüyü şansa bırakmayın. Klinik değerlendirme için yorumlara 'GENART' yazın veya profildeki bağlantıya tıklayın.",
+        "full_voiceover": (
+            f"Herkes size ne kazanacağınızı anlatıyor. Peki Gen-Art'ta tedavi olmazsanız ne kaybedersiniz? "
+            f"{losses[0]['genart_loss_frame']} {voss_questions[0]} "
+            f"Bir sonraki adımınızı şansa bırakmayın; Gen-Art ile bilimsel kesinliği seçin."
+        ),
+    }
+
+    return {
+        "focus_topic": focus_topic,
+        "audience": audience,
+        "country": country,
+        "losses": losses,
+        "voss_questions": voss_questions,
+        "ads_pack": ads_pack,
+        "blog_pack": blog_pack,
+        "video_pack": video_pack,
+    }
+
