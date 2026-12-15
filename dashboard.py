@@ -29,6 +29,10 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+from zeus_viral_predictor import (
+    evaluate_video_virality,
+    simulate_ab_audience,
+)
 from zeus_reel_studio import (
     ELEVENLABS_VOICES,
     ELEVENLABS_MODELS,
@@ -8600,14 +8604,15 @@ def render_social_media_hub():
     st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
     # 7 Strategic Marketing Tabs (including Instagram @zeus.bioscience)
-    tab1, tab2, tab3, tab_ig, tab4, tab5, tab6 = st.tabs([
+    tab1, tab2, tab3, tab_ig, tab4, tab5, tab6, tab_vp = st.tabs([
         '1. Live Audit & Progress',
         '2. YouTube Strategy',
         '3. LinkedIn B2B Growth',
         '4. Instagram (@zeus.bioscience)',
         '5. Video Scripts',
         '6. Scientific Distribution Matrix',
-        '7. 30-Day Content Calendar'
+        '7. 30-Day Content Calendar',
+        '8. Viral Predictor & Video Score'
     ])
 
     # =========================================================================
@@ -9258,6 +9263,25 @@ def render_social_media_hub():
                             use_container_width=True,
                             key="dl_gen_reel_mp3"
                         )
+                    reel_vp = evaluate_video_virality(
+                        vo_script_txt,
+                        platform="Instagram Reels" if "9:16" in reel_aspect else "LinkedIn Video",
+                        duration_sec=float(last_reel.get("dur", 0)),
+                        has_audio=bool(last_reel.get("mp3")),
+                        has_captions=True,
+                        video_filename=os.path.basename(last_reel["mp4"]),
+                    )
+                    vp_col = "#10B981" if reel_vp["total_score"] >= 80 else ("#F59E0B" if reel_vp["total_score"] >= 60 else "#EF4444")
+                    recs_li = "".join(f"<li>{r}</li>" for r in reel_vp["recommendations"])
+                    st.markdown(f"""
+                    <div style="background:#121C2B;border:1px solid #263347;border-left:3px solid {vp_col};border-radius:6px;padding:10px 12px;margin-top:10px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                            <b style="color:#F8FAFC;font-size:12.5px;">Viral Predictor Score</b>
+                            <span style="font-family:'Geist Mono',monospace;font-weight:700;color:{vp_col};font-size:14px;">{reel_vp['total_score']}/100 · {reel_vp['tier']}</span>
+                        </div>
+                        <ul style="color:#CBD5E1;font-size:11.5px;margin:0;padding-left:16px;line-height:1.5;">{recs_li}</ul>
+                    </div>
+                    """, unsafe_allow_html=True)
 
         # =========================================================================
         # T.C. SAĞLIK BAKANLIĞI & TİTCK MEVZUAT UYUMLULUK MERKEZİ (CANLI REHBER)
@@ -9710,6 +9734,133 @@ ZEUS Bioscience Global Market Intelligence System (ZGMI)
             type="primary"
         )
 
+
+    # =========================================================================
+    # TAB 8: VIRAL PREDICTOR & VIDEO SCORE (Azure-Vision + MedTech Engine)
+    # =========================================================================
+    with tab_vp:
+        st.markdown("""
+        <div style="background:#121C2B; border:1px solid #263347; border-left:3px solid #7DA8DF; border-radius:6px; padding:14px 18px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+                <h4 style="margin:0; color:#F8FAFC; font-size:15px;">Video Virality Predictor &amp; A/B Statistical Confidence Engine</h4>
+                <div style="color:#94A3B8; font-size:12px; margin-top:3px;">Evaluate your Reels/Shorts/Videos before publishing: 0–100 Virality Score, concrete clinical evaluation, optimization recommendations, and A/B z-test audience simulation.</div>
+            </div>
+            <span style="font-family:'Geist Mono',monospace; font-size:11px; color:#7DA8DF; background:#0B111C; border:1px solid #263347; padding:3px 10px; border-radius:4px;">VIRAL PREDICTOR</span>
+        </div>
+        """, unsafe_allow_html=True)
+
+        vp_c1, vp_c2 = st.columns([1.15, 1.0])
+        with vp_c1:
+            vp_platform = st.selectbox(
+                "Target Platform:",
+                ["Instagram Reels (@zeus.bioscience)", "YouTube Shorts (@ZeusBioscience)", "LinkedIn Video (B2B)", "TikTok"],
+                key="vp_platform_sel"
+            )
+            default_vp_script = REEL_PRESETS["TFF Rescue & 82.3% Fertilization (Electrical AOA)"]["voiceover"]
+            vp_script = st.text_area(
+                "Video Voiceover Script / Caption / Hook to Score:",
+                value=default_vp_script,
+                height=135,
+                key="vp_single_script"
+            )
+            vp_opt1, vp_opt2, vp_opt3 = st.columns(3)
+            with vp_opt1:
+                vp_dur = st.number_input("Duration (sec):", min_value=5, max_value=3600, value=24, step=1, key="vp_dur_sec")
+            with vp_opt2:
+                vp_has_cap = st.checkbox("Auto-Captions (76% Silent)", value=True, key="vp_has_cap")
+            with vp_opt3:
+                vp_has_aud = st.checkbox("Voiceover / Audio", value=True, key="vp_has_aud")
+
+            vp_up_vid = st.file_uploader("Optional Video File (.MP4 / .MOV) for Metadata Evaluation:", type=["mp4", "mov", "webm"], key="vp_vid_upload")
+
+        vp_res = evaluate_video_virality(
+            vp_script,
+            platform=vp_platform,
+            duration_sec=float(vp_dur),
+            has_audio=vp_has_aud,
+            has_captions=vp_has_cap,
+            video_filename=vp_up_vid.name if vp_up_vid else "",
+        )
+        vp_sc = vp_res["total_score"]
+        vp_col = "#10B981" if vp_sc >= 80 else ("#F59E0B" if vp_sc >= 60 else "#EF4444")
+
+        with vp_c2:
+            bk_html = "".join([
+                f"<div style='display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #263347;font-size:12px;'>"
+                f"<span style='color:#CBD5E1;'>{lbl}</span>"
+                f"<span style='font-family:\'Geist Mono\',monospace;font-weight:600;color:{'#10B981' if pts >= 20 else ('#F59E0B' if pts >= 13 else '#EF4444')};'>{pts} / {mx}</span></div>"
+                for lbl, pts, mx in vp_res["breakdown"]
+            ])
+            recs_html = "".join([f"<li style='margin-bottom:5px;'>{r}</li>" for r in vp_res["recommendations"]])
+            st.markdown(f"""
+            <div style="background:#121C2B; border:1px solid #263347; border-top:3px solid {vp_col}; border-radius:6px; padding:14px 16px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <div>
+                        <div style="font-size:10.5px;color:#94A3B8;text-transform:uppercase;letter-spacing:0.06em;">Predicted Virality Score</div>
+                        <div style="font-size:13px;font-weight:600;color:{vp_col};margin-top:2px;">{vp_res['tier']}</div>
+                    </div>
+                    <div style="font-family:'Geist Mono',monospace;font-size:28px;font-weight:700;color:{vp_col};">{vp_sc}<span style="font-size:14px;color:#64748B;">/100</span></div>
+                </div>
+                {bk_html}
+                <div style="font-size:11px;font-weight:600;color:#7DA8DF;text-transform:uppercase;letter-spacing:0.05em;margin-top:12px;margin-bottom:6px;">Evaluation &amp; Optimization Recommendations</div>
+                <ul style="color:#CBD5E1;font-size:12px;line-height:1.55;margin:0;padding-left:18px;">
+                    {recs_html}
+                </ul>
+            </div>
+            """, unsafe_allow_html=True)
+
+            if vp_up_vid is not None:
+                st.video(vp_up_vid)
+
+        st.markdown("---")
+        st.markdown("#### A/B Script &amp; Hook Virality Simulator (Statistical Z-Test Confidence)")
+        st.caption("Compare Version A vs. Version B before posting — uses two-proportion z-test (statsmodels) to calculate statistical winner confidence across Likes, Comments, Shares, and Saves.")
+
+        ab_c1, ab_c2 = st.columns(2)
+        with ab_c1:
+            ab_ver_a = st.text_area(
+                "Version A (Control / Standard):",
+                value="ZEUS Bioscience introduces our CE-certified medical device for IVF laboratories. Contact us to learn more about our products.",
+                height=110,
+                key="vp_ab_a"
+            )
+        with ab_c2:
+            ab_ver_b = st.text_area(
+                "Version B (High-Retention MedTech Hook):",
+                value=REEL_PRESETS["TFF Rescue & 82.3% Fertilization (Electrical AOA)"]["voiceover"],
+                height=110,
+                key="vp_ab_b"
+            )
+
+        ab_ctrl1, ab_ctrl2 = st.columns([1.2, 1.0])
+        with ab_ctrl1:
+            ab_users = st.slider("Simulated Clinician / Buyer Audience Size:", min_value=20, max_value=100, value=40, step=10, key="vp_ab_users")
+        with ab_ctrl2:
+            run_ab = st.button("Run A/B Virality Simulation", type="primary", use_container_width=True, key="btn_run_ab_vp")
+
+        if run_ab or "last_ab_vp_res" not in st.session_state:
+            st.session_state["last_ab_vp_res"] = simulate_ab_audience(ab_ver_a, ab_ver_b, vp_platform, n_users=ab_users)
+
+        ab_res = st.session_state["last_ab_vp_res"]
+        res_c1, res_c2 = st.columns([1.3, 1.0])
+        with res_c1:
+            st.line_chart(ab_res["chart_data"], x="users", y=["Version A", "Version B"])
+        with res_c2:
+            sc_a = ab_res["eval_a"]["total_score"]
+            sc_b = ab_res["eval_b"]["total_score"]
+            st.markdown(f"""
+            <div style="background:#121C2B;border:1px solid #263347;border-radius:6px;padding:12px 14px;margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;">
+                    <span>Version A Score: <b style="font-family:'Geist Mono',monospace;color:#CBD5E1;">{sc_a}/100</b></span>
+                    <span>Version B Score: <b style="font-family:'Geist Mono',monospace;color:#10B981;">{sc_b}/100</b></span>
+                </div>
+                <div style="font-size:11.5px;color:#94A3B8;">Winner: <b style="color:#7DA8DF;">Version {'B' if sc_b >= sc_a else 'A'}</b> (+{abs(sc_b - sc_a)} pts)</div>
+            </div>
+            """, unsafe_allow_html=True)
+            conf_cols = st.columns(2)
+            for idx_m, (m_name, (win, conf)) in enumerate(ab_res["confidence"].items()):
+                with conf_cols[idx_m % 2]:
+                    st.metric(m_name, f"Ver. {win}", delta=f"{conf:.1f}% conf.")
 
 def render_back_to_top_button():
     st.markdown('''
