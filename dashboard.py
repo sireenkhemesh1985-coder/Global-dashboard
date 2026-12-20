@@ -34,6 +34,11 @@ from zeus_viral_predictor import (
     simulate_ab_audience,
     analyze_video_dopamine_retention,
 )
+from zeus_distributor_calendar import (
+    build_month_distributor_schedule,
+    render_calendar_grid_html,
+    build_ics_calendar,
+)
 from zeus_growth_suite import (
     fetch_page_snapshot,
     run_seo_audit,
@@ -19921,7 +19926,8 @@ ZEUS_HUB_SUBVIEWS = {
     '04 / B2B & Medical Outreach Network': [
         'Decision Maker Finder (LinkedIn)',
         'Corporate Medical Communications Studio',
-        'SEO, AI Search, CRO, Copy & Analytics'
+        'SEO, AI Search, CRO, Copy & Analytics',
+        'Daily Distributor Calendar'
     ],
     '05 / Global Sales & ERP Cockpit': [
         '3D World Globe & ERP Cockpit',
@@ -32760,6 +32766,136 @@ elif active_view in ['Partner Scorecards & Data Desk', '📋 Partner Scorecards,
 # ==============================================================================
 elif active_view in ['Corporate Medical Communications Studio', '📢 MedTech Corporate Communications & Content Studio', '📢 MedTech Social Media & Content Studio', '📱 MedTech Social Media & B2B Outreach', "📱 Global Social Media & B2B Marketing"]:
     render_social_media_hub()
+
+elif active_view == 'Daily Distributor Calendar':
+    st.markdown('''
+    <div style="background:#121C2B;border:1px solid #263347;border-left:4px solid #10B981;border-radius:10px;padding:18px 22px;margin-bottom:16px;">
+        <div style="font-size:11px;font-weight:700;color:#10B981;letter-spacing:0.08em;text-transform:uppercase;">DAILY GLOBAL OUTREACH ENGINE</div>
+        <h2 style="margin:4px 0 6px 0;color:#F8FAFC;font-size:22px;font-weight:700;">Daily Distributor Calendar — Her Gün 1 Ülke, En Potansiyel Distribütör</h2>
+        <div style="color:#94A3B8;font-size:13px;">
+            Takvimden herhangi bir günü seçin: o güne atanmış hedef ülke ve en yüksek potansiyelli MedTech distribütörünün yetkili ismi, e-posta, telefon ve stratejik bilgilerini anında görün.
+        </div>
+    </div>
+    ''', unsafe_allow_html=True)
+
+    # Build prioritized country list from country_df + GLOBAL_PROSPECT_RADAR
+    _c_records = []
+    _seen_c = set()
+    if "GLOBAL_PROSPECT_RADAR" in globals():
+        for _cn in GLOBAL_PROSPECT_RADAR.keys():
+            _row_match = None
+            if "country_df" in globals() and hasattr(country_df, "iterrows"):
+                _m = country_df[country_df["country"].astype(str).str.lower() == _cn.lower()]
+                if len(_m) > 0:
+                    _row_match = _m.iloc[0]
+            _c_records.append({"country": _cn, "row": _row_match})
+            _seen_c.add(_cn.lower())
+    if "country_df" in globals() and hasattr(country_df, "iterrows"):
+        _df_sorted = country_df.sort_values(by="cycles", ascending=False) if "cycles" in country_df.columns else country_df
+        for _, _r in _df_sorted.iterrows():
+            _cn = str(_r.get("country", "")).strip()
+            if _cn and _cn.lower() not in _seen_c:
+                _c_records.append({"country": _cn, "row": _r})
+                _seen_c.add(_cn.lower())
+
+    cal_c1, cal_c2, cal_c3 = st.columns([1.2, 1.0, 1.0])
+    with cal_c1:
+        selected_cal_date = st.date_input("Tarih Seçin (Select Date):", value=datetime.now().date(), key="dist_cal_date_picker")
+    with cal_c2:
+        _month_names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+        st.metric("Aktif Ay / Yıl", f"{_month_names[selected_cal_date.month - 1]} {selected_cal_date.year}")
+    with cal_c3:
+        st.metric("Rotasyondaki Ülke Havuzu", f"{len(_c_records)} Ülke")
+
+    month_schedule = build_month_distributor_schedule(
+        selected_cal_date.year,
+        selected_cal_date.month,
+        _c_records,
+        get_country_prospects,
+    )
+
+    today_item = next((x for x in month_schedule if x["day"] == selected_cal_date.day), month_schedule[0] if month_schedule else None)
+
+    if today_item:
+        st.markdown(f'''
+        <div style="background:#121C2B;border:1px solid #38BDF8;border-radius:10px;padding:18px 22px;margin:12px 0 18px 0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div>
+                    <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#38BDF8;background:rgba(56,189,248,0.12);padding:3px 9px;border-radius:4px;font-weight:700;">{today_item['date_str']} ({today_item['weekday']}) · GÜNÜN HEDEF ÜLKESİ: {today_item['country'].upper()}</span>
+                    <h3 style="margin:8px 0 4px 0;color:#F8FAFC;font-size:20px;">{today_item['distributor_name']}</h3>
+                    <div style="color:#94A3B8;font-size:12.5px;">{today_item['category']} · {today_item['tier']} · {today_item['city']}</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:11px;color:#94A3B8;text-transform:uppercase;">Tahmini Yıllık Potansiyel</div>
+                    <div style="font-family:'Geist Mono',monospace;font-size:18px;font-weight:700;color:#10B981;">{today_item['est_revenue']}</div>
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid #263347;">
+                <div style="background:#0B111C;border:1px solid #263347;border-radius:8px;padding:10px 12px;">
+                    <div style="font-size:10.5px;color:#7DA8DF;text-transform:uppercase;font-weight:700;">Yetkili İsim / Karar Verici</div>
+                    <div style="color:#F8FAFC;font-size:13px;font-weight:600;margin-top:4px;">{today_item['contact_person']}</div>
+                </div>
+                <div style="background:#0B111C;border:1px solid #263347;border-radius:8px;padding:10px 12px;">
+                    <div style="font-size:10.5px;color:#7DA8DF;text-transform:uppercase;font-weight:700;">E-Posta (Email)</div>
+                    <div style="color:#38BDF8;font-size:13px;font-weight:600;margin-top:4px;word-break:break-all;">{today_item['email']}</div>
+                </div>
+                <div style="background:#0B111C;border:1px solid #263347;border-radius:8px;padding:10px 12px;">
+                    <div style="font-size:10.5px;color:#7DA8DF;text-transform:uppercase;font-weight:700;">Telefon (Phone)</div>
+                    <div style="color:#10B981;font-size:13px;font-weight:600;margin-top:4px;">{today_item['phone']}</div>
+                </div>
+            </div>
+            <div style="margin-top:14px;color:#E2E8F0;font-size:13px;line-height:1.55;">
+                <strong>Ürün Eşleşmesi:</strong> {today_item['product_match']}<br/>
+                <strong>Bilgi &amp; Neden Hedeflemeliyiz?:</strong> {today_item['info']}
+                {f"<br/><strong>Web:</strong> <a href='{today_item['website']}' target='_blank' style='color:#38BDF8;'>{today_item['website']}</a>" if today_item.get('website') else ""}
+            </div>
+        </div>
+        ''', unsafe_allow_html=True)
+
+        with st.expander("Bu Distribütör İçin Hazır İlk Temas E-Posta / Pitch Taslağı", expanded=False):
+            st.text_area("Outreach Pitch:", value=today_item["pitch_template"], height=120, key=f"dist_cal_pitch_{today_item['date_str']}")
+
+    # Monthly visual calendar grid
+    st.markdown(
+        render_calendar_grid_html(selected_cal_date.year, selected_cal_date.month, month_schedule, selected_cal_date.day),
+        unsafe_allow_html=True,
+    )
+
+    st.markdown("#### Aylık Tüm Günler Listesi (Ülke, Distribütör, İsim, E-posta, Telefon & Bilgi)")
+    sched_df = pd.DataFrame([
+        {
+            "Tarih": x["date_str"],
+            "Ülke": x["country"],
+            "En Potansiyel Distribütör": x["distributor_name"],
+            "Yetkili İsim": x["contact_person"],
+            "E-Posta": x["email"],
+            "Telefon": x["phone"],
+            "Tahmini Potansiyel": x["est_revenue"],
+            "Bilgi": x["info"],
+        }
+        for x in month_schedule
+    ])
+    st.dataframe(sched_df, use_container_width=True, hide_index=True)
+
+    dl1, dl2 = st.columns(2)
+    with dl1:
+        st.download_button(
+            "Aylık Distribütör Planını İndir (CSV)",
+            data=sched_df.to_csv(index=False).encode("utf-8"),
+            file_name=f"zeus_daily_distributors_{selected_cal_date.year}_{selected_cal_date.month:02d}.csv",
+            mime="text/csv",
+            use_container_width=True,
+            key="dl_dist_cal_csv",
+        )
+    with dl2:
+        st.download_button(
+            "Takvime Aktar (.ICS — Google Calendar / Outlook)",
+            data=build_ics_calendar(month_schedule).encode("utf-8"),
+            file_name=f"zeus_daily_distributors_{selected_cal_date.year}_{selected_cal_date.month:02d}.ics",
+            mime="text/calendar",
+            use_container_width=True,
+            key="dl_dist_cal_ics",
+        )
 
 elif active_view == 'SEO, AI Search, CRO, Copy & Analytics':
     st.markdown('''
