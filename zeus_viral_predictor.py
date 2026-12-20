@@ -6,11 +6,31 @@ with MedTech B2B video/script scoring (0-100), concrete evaluation, and optimiza
 """
 
 import json
+import math
 import os
 import re
 from typing import Any, Dict, List
 import numpy as np
-from statsmodels.stats.proportion import proportions_ztest
+
+try:
+    from statsmodels.stats.proportion import proportions_ztest
+except Exception:
+    def proportions_ztest(count, nobs, alternative="larger"):
+        """Pure-Python pooled two-proportion z-test fallback when statsmodels is unavailable."""
+        c1, c2 = float(count[0]), float(count[1])
+        n1, n2 = float(nobs[0]), float(nobs[1])
+        p1, p2 = c1 / max(1.0, n1), c2 / max(1.0, n2)
+        p_pool = (c1 + c2) / max(1.0, n1 + n2)
+        se = math.sqrt(max(1e-12, p_pool * (1.0 - p_pool) * (1.0 / max(1.0, n1) + 1.0 / max(1.0, n2))))
+        z = (p1 - p2) / se
+        cdf = 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
+        if alternative == "larger":
+            p_val = 1.0 - cdf
+        elif alternative == "smaller":
+            p_val = cdf
+        else:
+            p_val = 2.0 * (1.0 - 0.5 * (1.0 + math.erf(abs(z) / math.sqrt(2.0))))
+        return z, max(0.0, min(1.0, p_val))
 
 
 def calc_ab_confidence(users: int, vote_a: int, vote_b: int):
