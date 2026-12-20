@@ -12,25 +12,42 @@ from __future__ import annotations
 
 import html
 import re
+import time
 import urllib.parse
 import urllib.request
 from typing import Any, Dict, List
 
 
+def _probe_endpoint_exists(base_url: str, path: str, timeout: int = 4) -> Dict[str, Any]:
+    """Check whether /robots.txt, /sitemap.xml, or /llms.txt exists on the origin."""
+    parsed = urllib.parse.urlparse(base_url)
+    target = f"{parsed.scheme}://{parsed.netloc}{path}"
+    try:
+        req = urllib.request.Request(target, headers={"User-Agent": "Mozilla/5.0 (compatible; ZEUS-SEO-Auditor/1.0)"})
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            body = resp.read(2000).decode("utf-8", errors="ignore")
+            return {"exists": getattr(resp, "status", 200) < 400, "url": target, "preview": body[:300]}
+    except Exception:
+        return {"exists": False, "url": target, "preview": ""}
+
+
 def fetch_page_snapshot(url: str, timeout: int = 8) -> Dict[str, Any]:
-    """Fetch public HTML safely and extract SEO/CRO structural signals."""
+    """Fetch public HTML safely and extract SEO, speed, indexing, CRO, and analytics signals."""
     u = (url or "").strip()
     if not u:
         return {"ok": False, "error": "URL boş bırakılamaz."}
     if not u.startswith(("http://", "https://")):
         u = "https://" + u
     try:
+        t0 = time.perf_counter()
         req = urllib.request.Request(
             u,
             headers={"User-Agent": "Mozilla/5.0 (compatible; ZEUS-SEO-Auditor/1.0)"},
         )
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw_html = resp.read(350_000).decode("utf-8", errors="ignore")
+            raw_bytes = resp.read(450_000)
+            elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+            raw_html = raw_bytes.decode("utf-8", errors="ignore")
             status = getattr(resp, "status", 200)
     except Exception as exc:
         return {"ok": False, "error": f"Sayfa getirilemedi: {exc}"}
@@ -52,6 +69,20 @@ def fetch_page_snapshot(url: str, timeout: int = 8) -> Dict[str, Any]:
     imgs = re.findall(r"<img\b[^>]*>", raw_html, re.I)
     imgs_with_alt = sum(1 for im in imgs if re.search(r'alt=["\'][^"\']+["\']', im, re.I))
     has_ld_json = bool(re.search(r'application/ld\+json', raw_html, re.I))
+    script_count = len(re.findall(r"<script\b", raw_html, re.I))
+    form_count = len(re.findall(r"<form\b", raw_html, re.I))
+    form_inputs = len(re.findall(r"<(?:input|textarea|select)\b", raw_html, re.I))
+    cta_btns = [
+        re.sub(r"<[^>]+>", "", b).strip()
+        for b in re.findall(r"<(?:button|a)[^>]*>(.*?)</(?:button|a)>", raw_html, re.I | re.S)
+    ]
+    cta_btns = [c for c in cta_btns if 2 <= len(c) <= 45][:12]
+
+    lower_html = raw_html.lower()
+    has_ga4 = bool(re.search(r"g-[a-z0-9]{6,}|gtag\(", lower_html))
+    has_gtm = bool(re.search(r"gtm-[a-z0-9]+", lower_html))
+    has_meta_pixel = ("fbq(" in lower_html or "connect.facebook.net" in lower_html)
+    has_clarity_hotjar = ("clarity.ms" in lower_html or "hotjar.com" in lower_html)
 
     text_only = re.sub(r"<script[^>]*>.*?</script>|<style[^>]*>.*?</style>", " ", raw_html, flags=re.I | re.S)
     text_only = html.unescape(re.sub(r"<[^>]+>", " ", text_only))
@@ -62,6 +93,8 @@ def fetch_page_snapshot(url: str, timeout: int = 8) -> Dict[str, Any]:
         "ok": True,
         "url": u,
         "status": status,
+        "ttfb_ms": elapsed_ms,
+        "html_kb": round(len(raw_bytes) / 1024.0, 1),
         "title": html.unescape(title_m.group(1).strip()) if title_m else "",
         "meta_description": html.unescape(desc_m.group(1).strip()) if desc_m else "",
         "canonical": canon_m.group(1).strip() if canon_m else "",
@@ -71,6 +104,14 @@ def fetch_page_snapshot(url: str, timeout: int = 8) -> Dict[str, Any]:
         "img_total": len(imgs),
         "img_with_alt": imgs_with_alt,
         "has_ld_json": has_ld_json,
+        "script_count": script_count,
+        "form_count": form_count,
+        "form_inputs_count": form_inputs,
+        "cta_samples": cta_btns,
+        "has_ga4": has_ga4,
+        "has_gtm": has_gtm,
+        "has_meta_pixel": has_meta_pixel,
+        "has_clarity_hotjar": has_clarity_hotjar,
         "word_count": word_count,
         "text_sample": text_only[:4000],
     }
@@ -336,4 +377,125 @@ def build_analytics_tracking_plan(
         "closed_window_leads": closed_window_leads,
         "pending_excluded": pending_window_leads,
         "integrity_note": f"Kapalı gözlem penceresindeki {closed_window_leads} lead üzerinden CPL = ${cpl_closed}. Penceresi henüz kapanmamış {pending_window_leads} pending lead paydadan hariç tutuldu.",
+    }
+
+
+def run_full_site_diagnostic(
+    url: str,
+    brand_name: str = "ZEUS Bioscience / Gen-Art",
+    target_keyword: str = "IVF oocyte activation & embryology clinic",
+) -> Dict[str, Any]:
+    """
+    One-click Full Site Audit combining:
+    1. Ranking Headings (Title, H1, H2) + Rank #1 rewrites
+    2. Indexing & Crawlability (robots.txt, sitemap.xml, canonical, meta robots)
+    3. Speed & Core Web Vitals Signals (TTFB ms, HTML KB, script bloat)
+    4. ChatGPT & Perplexity Readiness ('What is the site missing?')
+    5. CRO & Conversion Audit (forms, CTAs, social proof)
+    6. Analytics & Measurement Audit (GA4, GTM, Meta Pixel, Clarity/Hotjar)
+    """
+    snap = fetch_page_snapshot(url)
+    if not snap.get("ok"):
+        return {"ok": False, "error": snap.get("error", "Siteye erişilemedi."), "url": url}
+
+    u = snap["url"]
+    robots_p = _probe_endpoint_exists(u, "/robots.txt")
+    sitemap_p = _probe_endpoint_exists(u, "/sitemap.xml")
+    llms_p = _probe_endpoint_exists(u, "/llms.txt")
+
+    h1_first = snap["h1_list"][0] if snap["h1_list"] else ""
+    seo_res = run_seo_audit(
+        url=u,
+        title=snap["title"],
+        meta_description=snap["meta_description"],
+        h1=h1_first,
+        body_text=snap["text_sample"],
+        has_canonical=bool(snap["canonical"]),
+        has_schema=snap["has_ld_json"],
+        img_total=snap["img_total"],
+        img_with_alt=snap["img_with_alt"],
+    )
+    ai_res = run_ai_seo_audit(snap["text_sample"], brand_name=brand_name, target_query=target_keyword)
+
+    first_cta = snap["cta_samples"][0] if snap["cta_samples"] else "Learn More"
+    cro_res = run_cro_audit(
+        page_type="Live Site Landing Page",
+        headline=h1_first or snap["title"],
+        cta_text=first_cta,
+        value_prop=snap["meta_description"] or snap["text_sample"][:120],
+        form_fields_count=max(1, snap["form_inputs_count"]) if snap["form_count"] > 0 else 4,
+        has_social_proof=("ce" in snap["text_sample"].lower() or "iso" in snap["text_sample"].lower() or "clinic" in snap["text_sample"].lower()),
+    )
+
+    # Speed grading
+    ttfb = snap["ttfb_ms"]
+    html_kb = snap["html_kb"]
+    scripts = snap["script_count"]
+    speed_score = 100
+    speed_issues: List[str] = []
+    if ttfb > 800:
+        speed_score -= 25
+        speed_issues.append(f"Sunucu yanıt süresi (TTFB) yüksek: {ttfb} ms (Hedef < 500 ms — CDN / Cache ekleyin).")
+    elif ttfb > 450:
+        speed_score -= 10
+        speed_issues.append(f"Sunucu yanıt süresi (TTFB) orta: {ttfb} ms (Hedef < 400 ms).")
+    if html_kb > 150:
+        speed_score -= 15
+        speed_issues.append(f"HTML boyutu büyük ({html_kb} KB); gereksiz inline CSS/SVG temizlenmeli.")
+    if scripts > 18:
+        speed_score -= 15
+        speed_issues.append(f"Sayfada {scripts} adet <script> etiketi var; defer/async uygulanmazsa LCP ve INP düşer.")
+    if snap["img_total"] > snap["img_with_alt"]:
+        speed_issues.append("Görsellerde WebP/AVIF + loading='lazy' ve alt etiketi optimizasyonu önerilir.")
+    if not speed_issues:
+        speed_issues.append("TTFB ve HTML yükü sağlıklı; görseller için WebP ve lazy-load koruyun.")
+
+    # Indexing checklist
+    noindex_flag = "noindex" in (snap["robots"] or "").lower()
+    indexing_checks = [
+        {"Check": "HTTP Status", "Status": f"HTTP {snap['status']}", "OK": snap["status"] == 200},
+        {"Check": "Meta Robots (Indexable)", "Status": "BLOCKED (noindex!)" if noindex_flag else "Indexable", "OK": not noindex_flag},
+        {"Check": "Canonical Tag", "Status": snap["canonical"] or "MISSING", "OK": bool(snap["canonical"])},
+        {"Check": "/robots.txt", "Status": "Found" if robots_p["exists"] else "MISSING", "OK": robots_p["exists"]},
+        {"Check": "/sitemap.xml", "Status": "Found" if sitemap_p["exists"] else "MISSING", "OK": sitemap_p["exists"]},
+    ]
+
+    # ChatGPT & Perplexity missing gaps
+    ai_missing: List[str] = []
+    if not llms_p["exists"]:
+        ai_missing.append("/llms.txt dosyası yok — ChatGPT/Claude/Perplexity ajanlarının sitenizi özetlemesi zorlaşıyor.")
+    for chk in ai_res["checks"]:
+        if chk["Status"] != "Strong":
+            ai_missing.append(f"{chk['Criterion']} ({chk['Score']}): {chk['Recommendation']}")
+    if not snap["has_ld_json"]:
+        ai_missing.append("JSON-LD Structured Data (Organization / MedicalDevice / FAQPage) statik HTML'de tespit edilmedi.")
+
+    # Analytics / Measurement Audit
+    analytics_checks = [
+        {"Tool": "Google Analytics 4 (GA4 / gtag)", "Detected": snap["has_ga4"], "Action": "Kurulu" if snap["has_ga4"] else "EKSIK — GA4 G-XXXX etiketi ekleyin."},
+        {"Tool": "Google Tag Manager (GTM)", "Detected": snap["has_gtm"], "Action": "Kurulu" if snap["has_gtm"] else "EKSIK — Form/CTA eventleri için GTM kurun."},
+        {"Tool": "Meta Pixel (Retargeting)", "Detected": snap["has_meta_pixel"], "Action": "Kurulu" if snap["has_meta_pixel"] else "EKSIK — Reklam dönüşümü ve remarketing için Pixel ekleyin."},
+        {"Tool": "Heatmap / Session (Clarity/Hotjar)", "Detected": snap["has_clarity_hotjar"], "Action": "Kurulu" if snap["has_clarity_hotjar"] else "EKSIK — Kullanıcıların nerede terk ettiğini görmek için Microsoft Clarity (ücretsiz) kurun."},
+    ]
+
+    # Concrete Rank #1 Headline & CTA suggestions
+    rank_suggestions = [
+        f"Title Önerisi: {brand_name} | {target_keyword.title()} (CE Class IIa & Klinik Sonuçlar)",
+        f"H1 Önerisi: Zaman ve Siklus Kaybını Durdurun — {target_keyword.title()} ile %82.3 Klinik Başarı",
+        "H2 SSS Önerisi: Standart Protokol Yerine Neden Bu Yöntem? (Tedavi Olmazsanız Ne Kaybedersiniz?)",
+    ]
+
+    return {
+        "ok": True,
+        "url": u,
+        "snapshot": snap,
+        "seo": seo_res,
+        "speed": {"score": max(20, speed_score), "ttfb_ms": ttfb, "html_kb": html_kb, "scripts": scripts, "issues": speed_issues},
+        "indexing": indexing_checks,
+        "ai_seo": ai_res,
+        "ai_missing": ai_missing,
+        "llms_exists": llms_p["exists"],
+        "cro": cro_res,
+        "analytics_checks": analytics_checks,
+        "rank_suggestions": rank_suggestions,
     }

@@ -41,6 +41,7 @@ from zeus_growth_suite import (
     run_cro_audit,
     run_copy_editing_seven_sweeps,
     build_analytics_tracking_plan,
+    run_full_site_diagnostic,
 )
 from zeus_customer_behavior import (
     ZEUS_PRODUCT_PROFILES,
@@ -32771,13 +32772,70 @@ elif active_view == 'SEO, AI Search, CRO, Copy & Analytics':
     </div>
     ''', unsafe_allow_html=True)
 
-    gs_t1, gs_t2, gs_t3, gs_t4, gs_t5 = st.tabs([
+    gs_t0, gs_t1, gs_t2, gs_t3, gs_t4, gs_t5 = st.tabs([
+        "0. Tam Site Denetimi (Tek Tıkla)",
         "1. SEO Audit (Technical & On-Page)",
         "2. AI SEO (AEO / GEO Citations)",
         "3. CRO Audit (Conversion & Forms)",
         "4. Copy Editing (7 Sweeps & AI Tells)",
         "5. Analytics, Events & UTM Plan"
     ])
+
+    with gs_t0:
+        st.markdown("#### Tek Tıkla Tam Site Denetimi: Sıralama, Başlıklar, İndeksleme, Hız, ChatGPT/Perplexity, Dönüşüm & Ölçüm")
+        st.caption("Ziyaret edilen sitenin neden üst sıralarda çıkmadığını, ChatGPT ve Perplexity'nin neden kaynak göstermediğini, dönüşüm engellerini ve eksik ölçüm etiketlerini tek seferde denetler.")
+        fs_c1, fs_c2, fs_c3 = st.columns([1.6, 1.0, 1.0])
+        with fs_c1:
+            fs_url = st.text_input("Denetlenecek Site URL:", value="https://zeusbioscience.com", key="gs_fs_url")
+        with fs_c2:
+            fs_brand = st.text_input("Marka:", value="ZEUS Bioscience / Gen-Art", key="gs_fs_brand")
+        with fs_c3:
+            fs_kw = st.text_input("Hedef Arama Kelimesi:", value="IVF oocyte activation & embryology", key="gs_fs_kw")
+
+        if st.button("Tam Site Denetimi Başlat", type="primary", use_container_width=True, key="gs_fs_run"):
+            with st.spinner("Site taranıyor: Hız, robots.txt, sitemap.xml, llms.txt, başlıklar, ChatGPT/Perplexity sinyalleri, CRO ve Analytics etiketleri..."):
+                st.session_state["gs_fs_result"] = run_full_site_diagnostic(fs_url, brand_name=fs_brand, target_keyword=fs_kw)
+
+        fs_res = st.session_state.get("gs_fs_result")
+        if fs_res:
+            if not fs_res.get("ok"):
+                st.error(fs_res.get("error", "Site denetlenemedi."))
+            else:
+                k1, k2, k3, k4 = st.columns(4)
+                k1.metric("SEO Sıralama Skoru", f"{fs_res['seo']['score']}/100")
+                k2.metric("Hız Skoru (TTFB)", f"{fs_res['speed']['score']}/100", delta=f"{fs_res['speed']['ttfb_ms']} ms")
+                k3.metric("ChatGPT / Perplexity Skoru", f"{fs_res['ai_seo']['ai_visibility_score']}/100")
+                k4.metric("Müşteriye Dönüşüm (CRO)", f"{fs_res['cro']['cro_score']}/100")
+
+                st.markdown("**1. En Üst Sıralar İçin Başlık (Title / H1 / H2) Önerileri**")
+                for s_line in fs_res["rank_suggestions"]:
+                    st.info(s_line)
+
+                col_idx, col_spd = st.columns(2)
+                with col_idx:
+                    st.markdown("**2. İndeksleme & Tarama Kontrolü (Google / Bing)**")
+                    st.dataframe(pd.DataFrame(fs_res["indexing"]), use_container_width=True, hide_index=True)
+                with col_spd:
+                    st.markdown(f"**3. Hız & Teknik Performans ({fs_res['speed']['html_kb']} KB, {fs_res['speed']['scripts']} Script)**")
+                    for sp_iss in fs_res["speed"]["issues"]:
+                        st.warning(sp_iss)
+
+                st.markdown("**4. ChatGPT & Perplexity Cevapları: Sitenin Neyi Eksik?**")
+                if fs_res["ai_missing"]:
+                    for m_item in fs_res["ai_missing"]:
+                        st.error(m_item)
+                else:
+                    st.success("AI arama motorları için tüm temel alıntı kriterleri güçlü görünüyor.")
+
+                col_cro, col_an = st.columns(2)
+                with col_cro:
+                    st.markdown("**5. Sayfa Müşteriye Dönüşsün (CRO & Loss Aversion)**")
+                    for c_iss in fs_res["cro"]["issues"]:
+                        st.markdown(f"- {c_iss}")
+                    st.success(f"Önerilen Yüksek Dönüşümlü CTA: `{fs_res['cro']['recommended_cta']}`")
+                with col_an:
+                    st.markdown("**6. Neyi Ölçmeliyim? (Canlı Etiket Denetimi)**")
+                    st.dataframe(pd.DataFrame(fs_res["analytics_checks"]), use_container_width=True, hide_index=True)
 
     with gs_t1:
         st.markdown("#### Technical & On-Page SEO Audit")
