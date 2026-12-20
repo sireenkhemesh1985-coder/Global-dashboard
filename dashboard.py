@@ -34,6 +34,14 @@ from zeus_viral_predictor import (
     simulate_ab_audience,
     analyze_video_dopamine_retention,
 )
+from zeus_growth_suite import (
+    fetch_page_snapshot,
+    run_seo_audit,
+    run_ai_seo_audit,
+    run_cro_audit,
+    run_copy_editing_seven_sweeps,
+    build_analytics_tracking_plan,
+)
 from zeus_customer_behavior import (
     ZEUS_PRODUCT_PROFILES,
     DEMOGRAPHIC_PERSONA_TEMPLATES,
@@ -19911,7 +19919,8 @@ ZEUS_HUB_SUBVIEWS = {
     ],
     '04 / B2B & Medical Outreach Network': [
         'Decision Maker Finder (LinkedIn)',
-        'Corporate Medical Communications Studio'
+        'Corporate Medical Communications Studio',
+        'SEO, AI Search, CRO, Copy & Analytics'
     ],
     '05 / Global Sales & ERP Cockpit': [
         '3D World Globe & ERP Cockpit',
@@ -32750,6 +32759,124 @@ elif active_view in ['Partner Scorecards & Data Desk', '📋 Partner Scorecards,
 # ==============================================================================
 elif active_view in ['Corporate Medical Communications Studio', '📢 MedTech Corporate Communications & Content Studio', '📢 MedTech Social Media & Content Studio', '📱 MedTech Social Media & B2B Outreach', "📱 Global Social Media & B2B Marketing"]:
     render_social_media_hub()
+
+elif active_view == 'SEO, AI Search, CRO, Copy & Analytics':
+    st.markdown('''
+    <div style="background:#121C2B;border:1px solid #263347;border-left:4px solid #7DA8DF;border-radius:10px;padding:18px 22px;margin-bottom:16px;">
+        <div style="font-size:11px;font-weight:700;color:#7DA8DF;letter-spacing:0.08em;text-transform:uppercase;">ZEUS GROWTH &amp; CONVERSION INTELLIGENCE</div>
+        <h2 style="margin:4px 0 6px 0;color:#F8FAFC;font-size:22px;font-weight:700;">SEO Audit, AI Search (AEO/GEO), CRO, Copy Editing &amp; Analytics</h2>
+        <div style="color:#94A3B8;font-size:13px;">
+            Unified execution hub integrating <code>seo-audit</code>, <code>ai-seo</code>, <code>cro</code>, <code>copy-editing</code>, and <code>analytics</code> skills for ZEUS Bioscience &amp; Gen-Art.
+        </div>
+    </div>
+    ''', unsafe_allow_html=True)
+
+    gs_t1, gs_t2, gs_t3, gs_t4, gs_t5 = st.tabs([
+        "1. SEO Audit (Technical & On-Page)",
+        "2. AI SEO (AEO / GEO Citations)",
+        "3. CRO Audit (Conversion & Forms)",
+        "4. Copy Editing (7 Sweeps & AI Tells)",
+        "5. Analytics, Events & UTM Plan"
+    ])
+
+    with gs_t1:
+        st.markdown("#### Technical & On-Page SEO Audit")
+        sc1, sc2 = st.columns([2, 1])
+        with sc1:
+            seo_url = st.text_input("Target URL (optional live HTML fetch):", value="https://zeusbioscience.com", key="gs_seo_url")
+        with sc2:
+            if st.button("Fetch Live Page Snapshot", use_container_width=True, key="gs_seo_fetch"):
+                snap = fetch_page_snapshot(seo_url)
+                st.session_state["gs_seo_snap"] = snap
+
+        snap = st.session_state.get("gs_seo_snap", {})
+        if snap.get("ok"):
+            st.success(f"Fetched `{snap['url']}` (HTTP {snap['status']}) — {snap['word_count']} words, {snap['img_total']} images")
+        elif snap.get("error"):
+            st.warning(snap["error"])
+
+        sa_title = st.text_input("Title Tag:", value=snap.get("title", "ZEUS Bioscience | CE-Certified Electrical Oocyte Activation & IVF MedTech"), key="gs_sa_title")
+        sa_desc = st.text_area("Meta Description:", value=snap.get("meta_description", "ZEUS ZPS 26 delivers 82.3% 2PN fertilization in TFF rescue with zero thermal damage. Explore CE Class IIa IVF devices and RFID witnessing."), height=70, key="gs_sa_desc")
+        sa_h1 = st.text_input("Primary H1:", value=(snap.get("h1_list") or ["Electrical Oocyte Activation & Zero-Lock IVF Witnessing"])[0], key="gs_sa_h1")
+        sa_body = st.text_area("Page Body Text / Draft:", value=snap.get("text_sample", "ZEUS ZPS 26 is a CE Class IIa electrical oocyte activation system achieving 82.3% 2PN fertilization without chemical ionophores."), height=100, key="gs_sa_body")
+        sc_a, sc_b, sc_c, sc_d = st.columns(4)
+        sa_canon = sc_a.checkbox("Canonical Present", value=bool(snap.get("canonical", True)), key="gs_sa_canon")
+        sa_schema = sc_b.checkbox("JSON-LD Schema Verified", value=bool(snap.get("has_ld_json", False)), key="gs_sa_schema")
+        sa_img_t = sc_c.number_input("Total Images", 0, 200, int(snap.get("img_total", 4)), key="gs_sa_imgt")
+        sa_img_a = sc_d.number_input("Images with Alt", 0, 200, int(snap.get("img_with_alt", 3)), key="gs_sa_imga")
+
+        seo_res = run_seo_audit(seo_url, sa_title, sa_desc, sa_h1, sa_body, sa_canon, sa_schema, int(sa_img_t), int(sa_img_a))
+        st.metric("SEO Health Score", f"{seo_res['score']} / 100")
+        st.dataframe(pd.DataFrame(seo_res["findings"]), use_container_width=True, hide_index=True)
+
+    with gs_t2:
+        st.markdown("#### AI Search Optimization (ChatGPT, Perplexity, Google AI Overviews, Claude)")
+        ai_brand = st.text_input("Brand / Entity Name:", value="ZEUS Bioscience / Gen-Art", key="gs_ai_brand")
+        ai_query = st.text_input("Target AI Prompt / Query:", value="What is the safest electrical oocyte activation system for TFF rescue?", key="gs_ai_query")
+        ai_content = st.text_area(
+            "Page / Article Content to Audit for AI Extractability:",
+            value="ZEUS ZPS 26 is a CE Class IIa electrical oocyte activation (AOA) system designed for Total Fertilization Failure (TFF) rescue. In clinical use, it achieves an 82.3% 2PN fertilization rate with zero thermal or mechanical damage.\n- How does electrical AOA compare to chemical ionophores?\n- What is the per-cycle OPEX of ZEUS 4-Pool Z-Dish ($6.60/cycle)?",
+            height=130,
+            key="gs_ai_content"
+        )
+        ai_res = run_ai_seo_audit(ai_content, ai_brand, ai_query)
+        st.metric("AI Citation Readiness Score", f"{ai_res['ai_visibility_score']} / 100")
+        st.dataframe(pd.DataFrame(ai_res["checks"]), use_container_width=True, hide_index=True)
+        st.text_area("Recommended /llms.txt Discovery Snippet:", value=ai_res["llms_txt_snippet"], height=130, key="gs_ai_llms")
+
+    with gs_t3:
+        st.markdown("#### Conversion Rate Optimization (CRO) Page & Form Audit")
+        cr1, cr2, cr3 = st.columns(3)
+        cro_type = cr1.selectbox("Page Type:", ["Landing Page", "Pricing / ROI Page", "Lead / Demo Form", "Treatment Page (Gen-Art)"], key="gs_cro_type")
+        cro_fields = cr2.number_input("Lead Form Fields Count:", 1, 20, 6, key="gs_cro_fields")
+        cro_proof = cr3.checkbox("Clinical / Social Proof Near CTA", value=True, key="gs_cro_proof")
+        cro_head = st.text_input("Hero Headline:", value="Don't Lose Another Cycle to Unstandardized IVF Protocols", key="gs_cro_head")
+        cro_val = st.text_area("Subheadline / Value Proposition:", value="See how Gen-Art and ZEUS ZPS 26 protect ovarian time and lift 2PN fertilization to 82.3% without chemical toxicity.", height=75, key="gs_cro_val")
+        cro_cta = st.text_input("Primary CTA Button Copy:", value="Submit", key="gs_cro_cta")
+
+        cro_res = run_cro_audit(cro_type, cro_head, cro_cta, cro_val, int(cro_fields), cro_proof)
+        st.metric("CRO Conversion Readiness", f"{cro_res['cro_score']} / 100", delta=f"Suggested CTA: {cro_res['recommended_cta']}")
+        for iss in cro_res["issues"]:
+            st.warning(iss)
+        if cro_res["experiments"]:
+            st.markdown("**Prioritized A/B Experiment Hypotheses**")
+            st.dataframe(pd.DataFrame(cro_res["experiments"]), use_container_width=True, hide_index=True)
+
+    with gs_t4:
+        st.markdown("#### Seven Sweeps Copy Editor & AI-Tell Eliminator")
+        ce_in = st.text_area(
+            "Paste Existing Ad, Landing Page, Email, or Blog Copy to Edit:",
+            value="It's not just an IVF device, it's a revolutionary game-changer — offering seamless workflows — with no thermal damage, no chemical risk, no guesswork.",
+            height=120,
+            key="gs_ce_in"
+        )
+        ce_res = run_copy_editing_seven_sweeps(ce_in)
+        c_e1, c_e2 = st.columns(2)
+        c_e1.metric("Word Count Before", ce_res["word_before"])
+        c_e2.metric("Word Count After Tightening", ce_res["word_after"])
+        if ce_res["ai_tells_found"]:
+            st.error("**Detected AI Tells / Clichés:**\n" + "\n".join([f"- {t}" for t in ce_res["ai_tells_found"]]))
+        else:
+            st.success("Zero AI tells detected.")
+        st.text_area("Tightened Copy (AI Tells Cleaned):", value=ce_res["edited_copy"], height=100, key="gs_ce_out")
+        st.dataframe(pd.DataFrame(ce_res["sweeps"]), use_container_width=True, hide_index=True)
+
+    with gs_t5:
+        st.markdown("#### Analytics Measurement Plan, UTM Governance & Closed-Window Rate Integrity")
+        an1, an2, an3 = st.columns(3)
+        an_src = an1.text_input("utm_source:", value="instagram", key="gs_an_src")
+        an_med = an2.text_input("utm_medium:", value="paid_social", key="gs_an_med")
+        an_cmp = an3.text_input("utm_campaign:", value="genart_loss_aversion_q4", key="gs_an_cmp")
+        an_url = st.text_input("Destination Landing URL:", value="https://zeusbioscience.com/demo", key="gs_an_url")
+        an4, an5, an6 = st.columns(3)
+        an_spend = an4.number_input("Closed-Window Ad Spend ($):", 0.0, 500000.0, 2500.0, step=100.0, key="gs_an_spend")
+        an_closed = an5.number_input("Closed-Window Leads:", 1, 50000, 42, key="gs_an_closed")
+        an_pending = an6.number_input("Pending Cohort Leads (Excluded):", 0, 50000, 8, key="gs_an_pending")
+
+        an_res = build_analytics_tracking_plan("Gen-Art / ZEUS Funnel", an_src, an_med, an_cmp, an_url, an_spend, int(an_closed), int(an_pending))
+        st.code(an_res["utm_url"], language="text")
+        st.info(an_res["integrity_note"])
+        st.dataframe(pd.DataFrame(an_res["events"]), use_container_width=True, hide_index=True)
 
 elif active_view == 'Customer Behavior & Market Fit':
     st.markdown('''
