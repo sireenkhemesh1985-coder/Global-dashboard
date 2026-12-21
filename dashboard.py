@@ -24480,6 +24480,112 @@ ZEUS Bioscience Scientific Affairs""",
 # ==============================================================================
 
 elif active_view in ['Decision Maker Finder (LinkedIn)', '⌖ Verified Decision-Maker Finder (LinkedIn & Network)', '🤝 Verified Decision-Maker Finder (LinkedIn & Email)', '🤝 Decision Maker Finder', "🤝 B2B Outreach & Decision Maker"]:
+    # =========================================================================
+    # DAILY #1 HIGH-POTENTIAL IVF DISTRIBUTOR FEED (Synced with 10:00 AM Scout)
+    # =========================================================================
+    _daily_log_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "daily_distributors_log.json")
+    _daily_entries = []
+    if os.path.exists(_daily_log_path):
+        try:
+            with open(_daily_log_path, "r", encoding="utf-8") as _df:
+                _daily_entries = json.load(_df)
+        except Exception:
+            _daily_entries = []
+
+    with st.expander("🎯 Daily #1 High-Potential IVF Distributor Feed (Auto-Updated Daily at 10:00 TRT)", expanded=True):
+        if _daily_entries:
+            _latest_idx = len(_daily_entries) - 1
+            _sel_options = [
+                f"{e.get('date', 'N/A')} · {e.get('country', 'Global')} — {e.get('company', 'Unknown')} [{e.get('status', 'Ready for Outreach')}]"
+                for e in reversed(_daily_entries)
+            ]
+            _sel_lbl = st.selectbox(
+                "Select Daily Scout Pick (Newest First):",
+                _sel_options,
+                index=0,
+                key="daily_scout_pick_selector"
+            )
+            _rev_idx = _sel_options.index(_sel_lbl)
+            _real_idx = len(_daily_entries) - 1 - _rev_idx
+            _d_item = _daily_entries[_real_idx]
+
+            _st_opts = ["Ready for Outreach", "Contacted", "Replied", "Meeting Scheduled", "Archived"]
+            _cur_st = _d_item.get("status", "Ready for Outreach")
+            if _cur_st not in _st_opts:
+                _cur_st = "Ready for Outreach"
+
+            st.markdown(f"""
+            <div style="background:linear-gradient(135deg, rgba(16,185,129,0.10), rgba(15,23,42,0.92)); border:1px solid rgba(56,189,248,0.40); border-radius:12px; padding:18px 22px; margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                    <div>
+                        <span style="background:rgba(56,189,248,0.16); color:#38BDF8; border:1px solid rgba(56,189,248,0.4); padding:3px 10px; border-radius:6px; font-size:11px; font-weight:700; font-family:'Geist Mono',monospace;">DAILY #1 PICK · {_d_item.get('date', '')}</span>
+                        <span style="background:rgba(16,185,129,0.16); color:#34D399; border:1px solid rgba(16,185,129,0.4); padding:3px 10px; border-radius:6px; font-size:11px; font-weight:700; margin-left:6px;">{_d_item.get('country', '')}</span>
+                    </div>
+                    <span style="color:#94A3B8; font-size:12px; font-weight:600;">Status: <b style="color:#F8FAFC;">{_cur_st}</b></span>
+                </div>
+                <div style="font-size:20px; font-weight:800; color:#F8FAFC; margin-bottom:6px;">{_d_item.get('company', '')}</div>
+                <div style="font-size:13.5px; color:#CBD5E1; margin-bottom:12px;">
+                    👤 <b>Decision-Maker:</b> {_d_item.get('contact_name', 'N/A')} <span style="color:#94A3B8;">({_d_item.get('contact_title', 'Executive')})</span>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; font-size:13px; color:#E2E8F0; margin-bottom:12px;">
+                    <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.2); border-radius:8px; padding:10px 12px;">
+                        <div style="color:#94A3B8; font-size:11px; text-transform:uppercase;">Verified Email</div>
+                        <div style="color:#38BDF8; font-weight:700; margin-top:2px;">{_d_item.get('email', 'N/A')}</div>
+                    </div>
+                    <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.2); border-radius:8px; padding:10px 12px;">
+                        <div style="color:#94A3B8; font-size:11px; text-transform:uppercase;">Verified Phone</div>
+                        <div style="color:#34D399; font-weight:700; margin-top:2px;">{_d_item.get('phone', 'N/A')}</div>
+                    </div>
+                    <div style="background:rgba(15,23,42,0.75); border:1px solid rgba(148,163,184,0.2); border-radius:8px; padding:10px 12px;">
+                        <div style="color:#94A3B8; font-size:11px; text-transform:uppercase;">Official Website</div>
+                        <div style="margin-top:2px;"><a href="{_d_item.get('website', '#')}" target="_blank" style="color:#7DA8DF; font-weight:700; text-decoration:none;">{_d_item.get('website', 'N/A')}</a></div>
+                    </div>
+                </div>
+                <div style="font-size:12.5px; color:#CBD5E1; line-height:1.55;">
+                    <b>📍 Address:</b> {_d_item.get('address', 'N/A')}<br>
+                    <b>🎯 Why #1 Potential for ZEUS:</b> {_d_item.get('why_top_fit', 'Verified high-potential IVF & embryology distributor.')}
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            _dc1, _dc2 = st.columns([1.4, 1.0])
+            with _dc1:
+                if _d_item.get("email_body"):
+                    st.markdown(f"**✉️ Ready-to-Send B2B Email** — Subject: `{_d_item.get('email_subject', 'ZEUS IVF Lab Systems')}`")
+                    st.code(_d_item.get("email_body", ""), language="text")
+            with _dc2:
+                if _d_item.get("linkedin_note"):
+                    st.markdown("**💼 LinkedIn Connection Note**")
+                    st.code(_d_item.get("linkedin_note", ""), language="text")
+                _new_st = st.selectbox("Update Outreach Status:", _st_opts, index=_st_opts.index(_cur_st), key=f"daily_st_sel_{_real_idx}")
+                if _new_st != _cur_st:
+                    _daily_entries[_real_idx]["status"] = _new_st
+                    try:
+                        with open(_daily_log_path, "w", encoding="utf-8") as _wf:
+                            json.dump(_daily_entries, _wf, ensure_ascii=False, indent=2)
+                        st.success(f"Status updated to '{_new_st}'!")
+                        st.rerun()
+                    except Exception as _e:
+                        st.error(f"Could not save status: {_e}")
+
+            if len(_daily_entries) > 1:
+                st.markdown("**📋 All Daily Scout Picks History**")
+                _hist_df = pd.DataFrame([
+                    {
+                        "Date": e.get("date", ""),
+                        "Country": e.get("country", ""),
+                        "Company": e.get("company", ""),
+                        "Decision-Maker": e.get("contact_name", ""),
+                        "Email": e.get("email", ""),
+                        "Phone": e.get("phone", ""),
+                        "Status": e.get("status", "Ready for Outreach")
+                    }
+                    for e in reversed(_daily_entries)
+                ])
+                st.dataframe(_hist_df, use_container_width=True, hide_index=True)
+        else:
+            st.info("No daily distributor picks logged yet. Enable the 'Daily High-Potential IVF Distributor Scout' automation (10:00 TRT daily) to populate this feed automatically.")
+
     render_decision_maker_finder_hub(country_df)
 
 elif active_view in ['🤝 Authorized Distributor Scorecards & CRM', "🤝 Distributors & CRM"]:
