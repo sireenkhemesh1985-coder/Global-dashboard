@@ -292,3 +292,340 @@ def render_zeus_reel_mp4(
         pass
 
     return mp4_path, mp3_path, total_dur
+
+
+def generate_creative_video_scenario(
+    idea_notes: str,
+    audience: str = "Gen-Art Patient / Couple (B2C)",
+    platform: str = "Instagram Reels (9:16)",
+    creative_angle: str = "Loss Aversion ('Ne Kaybeder?') + Chris Voss",
+    duration_sec: int = 30,
+    language: str = "Turkish",
+    gemini_api_key: str = "",
+) -> dict:
+    """
+    Turns raw user notes/ideas into a complete, creative, production-ready video scenario
+    combining Marketing Psychology (Loss Aversion), Chris Voss Calibrated Questions,
+    Dopamine Retention pacing, and Copy-Editing (zero AI tells).
+    Also outputs scene dicts directly ready for render_zeus_reel_mp4().
+    """
+    idea = (idea_notes or "").strip() or "Gen-Art IVF tedavisinde zaman kaybetmeden doğru protokolü seçmek ve ZEUS ZPS 26 ile döllenme başarısını artırmak."
+    dur = max(15, min(90, int(duration_sec or 30)))
+    is_tr = "Turkish" in language or "TR" in language
+    is_b2b = "Clinic" in audience or "B2B" in audience or "Distributor" in audience
+
+    # Try Gemini AI first if key is provided
+    api_k = (gemini_api_key or os.environ.get("GEMINI_API_KEY") or "").strip()
+    if api_k:
+        try:
+            import google.generativeai as genai
+            genai.configure(api_key=api_k)
+            model = genai.GenerativeModel("gemini-2.0-flash")
+            prompt = f"""You are a world-class MedTech Creative Video Director combining:
+1. Marketing Psychology (Loss Aversion: what the audience LOSES if they don't act, not just what they gain)
+2. Chris Voss Calibrated Questions ('How...' / 'What...' / 'Nasıl...' / 'Ne...')
+3. Dopamine Retention Pacing (visual pattern interrupt every 3-5 seconds)
+4. Zero AI-tells copy-editing (never use 'it's not X, it's Y', no clichés)
+
+User's raw video idea / notes:
+{idea}
+
+Target Audience: {audience}
+Platform: {platform}
+Creative Angle: {creative_angle}
+Target Duration: {dur} seconds
+Language: {language}
+
+Return STRICT JSON only (no markdown fences) with this exact schema:
+{{
+  "title": "short punchy title",
+  "hook_options": ["hook 1 (0-3s)", "hook 2 (0-3s)", "hook 3 (0-3s)"],
+  "voiceover_script": "complete natural spoken script for {dur}s",
+  "caption_and_cta": "post caption + 1-thumb CTA",
+  "scenes": [
+    {{
+      "timecode": "00:00 - 00:03",
+      "stage": "1. Hook",
+      "tag": "SHORT UPPERCASE TAG",
+      "headline": "Short On-Screen Headline (max 6 words)",
+      "body": "Short supporting visual caption (max 14 words)",
+      "metric": "BADGE TEXT",
+      "sec": 4.0,
+      "visual_direction": "what is shown on screen",
+      "camera_zoom": "zoom/movement note",
+      "music_sfx": "music and sound effect cue",
+      "spoken_line": "exact voiceover line for this scene"
+    }}
+  ]
+}}
+Generate exactly 5 scenes whose `sec` values sum close to {dur}."""
+            resp = model.generate_content(prompt)
+            raw_txt = (resp.text or "").strip()
+            if raw_txt.startswith("```"):
+                raw_txt = raw_txt.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+            parsed = json.loads(raw_txt)
+            if isinstance(parsed, dict) and parsed.get("scenes"):
+                parsed["source_engine"] = "Gemini 2.0 Flash Creative Director"
+                return parsed
+        except Exception:
+            pass
+
+    # Creative Multi-Skill Engine (Zero-dependency, guaranteed rich output)
+    short_topic = idea[:68].rstrip(".,;:") + ("..." if len(idea) > 68 else "")
+    s1 = max(3.0, round(dur * 0.13, 1))
+    s2 = max(4.0, round(dur * 0.24, 1))
+    s3 = max(4.0, round(dur * 0.25, 1))
+    s4 = max(4.0, round(dur * 0.22, 1))
+    s5 = max(3.0, round(dur - (s1 + s2 + s3 + s4), 1))
+
+    t1 = int(s1)
+    t2 = int(s1 + s2)
+    t3 = int(s1 + s2 + s3)
+    t4 = int(s1 + s2 + s3 + s4)
+
+    if is_tr:
+        if is_b2b:
+            hooks = [
+                f"Kliniğinizde bu hatayı yapmaya devam ederseniz her ay kaç hasta kaybedersiniz? ({short_topic})",
+                "Herkes cihazın ne kazandırdığını anlatır. Peki eski protokolde kalmanın kliniğinize gizli faturası ne?",
+                "Bir TFF vakası daha başarısız olduğunda laboratuvarınızın itibarı bundan nasıl etkilenir?",
+            ]
+            cta_word = "PROTOCOL"
+            scenes = [
+                {
+                    "timecode": f"00:00 - 00:{t1:02d}",
+                    "stage": "1. Dopamin Kancası (0-3s Hook)",
+                    "tag": "NE KAYBEDERSINIZ?",
+                    "headline": "Eski Protokolün Gizli Maliyeti",
+                    "body": short_topic,
+                    "metric": "0-3s HOOK",
+                    "sec": s1,
+                    "visual_direction": "Mikroskop altında yakın plan embriyo/ICSI görüntüsü, ekranda kırmızı uyarı barı",
+                    "camera_zoom": "0.3 sn hızlı %125 punch-in zoom",
+                    "music_sfx": "Sub-bass whoosh + keskin deklanşör SFX",
+                    "spoken_line": hooks[0],
+                },
+                {
+                    "timecode": f"00:{t1:02d} - 00:{t2:02d}",
+                    "stage": "2. Acı Noktası & Eylemsizlik Bedeli",
+                    "tag": "KAYIP ANALIZI",
+                    "headline": "Görünmeyen Siklus & Bütçe Kaybı",
+                    "body": "Standart yöntemlerde kalan klinikler hem zaman hem hasta güveni kaybeder.",
+                    "metric": "LOSS AVERSION",
+                    "sec": s2,
+                    "visual_direction": "Bölünmüş ekran: Sol tarafta başarısız/yavaş süreç, sağda net veri grafiği",
+                    "camera_zoom": "Yavaş %110 zoom-in + 3. saniyede B-roll kesmesi",
+                    "music_sfx": "Klinik nabız ritmi (-14 dB) + yumuşak gerilim synth",
+                    "spoken_line": f"Fikrinizdeki temel gerçek şu: {idea} Doğru teknoloji olmadan her tekrar siklus, kliniğinizin bütçesinden ve itibarından eksilir.",
+                },
+                {
+                    "timecode": f"00:{t2:02d} - 00:{t3:02d}",
+                    "stage": "3. Chris Voss Kalibre Sorusu",
+                    "tag": "CHRIS VOSS",
+                    "headline": "Bu Kayıp Ekibinizi Nasıl Etkiler?",
+                    "body": "Aynı protokolü 6 ay daha sürdürmek size neye mal oluyor?",
+                    "metric": "CALIBRATED Q",
+                    "sec": s3,
+                    "visual_direction": "Konuşmacı göz teması yakın plan, arkada yumuşak blur laboratuvar",
+                    "camera_zoom": "%130 yüz yakın plan (dikkat kilidi)",
+                    "music_sfx": "Müzik 0.5 sn tamamen susar (sessizlik vurgusu), sonra beat drop",
+                    "spoken_line": "Kendinize şu soruyu sorun: Mevcut süreci değiştirmeden 6 ay daha devam etmek kliniğinizin başarı oranını ve hasta referanslarını nasıl etkiler?",
+                },
+                {
+                    "timecode": f"00:{t3:02d} - 00:{t4:02d}",
+                    "stage": "4. Bilimsel Çözüm & Otorite Kanıtı",
+                    "tag": "CE CLASS IIa",
+                    "headline": "ZEUS ile Ölçülebilir Klinik Kesinlik",
+                    "body": "%82.3 2PN döllenme, sıfır termal hasar ve sarf kilitsiz özgürlük.",
+                    "metric": "82.3% 2PN",
+                    "sec": s4,
+                    "visual_direction": "ZEUS cihazı + animasyonlu %82.3 sayaç + CE Class IIa / ISO 13485 rozetleri",
+                    "camera_zoom": "Temiz klinik geniş açı -> %115 yumuşak zoom-out",
+                    "music_sfx": "Güven veren yükselen ambient piyano",
+                    "spoken_line": "CE Class IIa sertifikalı ZEUS protokolü; sıfır termal hasar, %82.3 2PN klinik kanıtı ve öngörülebilir maliyetle riski ortadan kaldırır.",
+                },
+                {
+                    "timecode": f"00:{t4:02d} - 00:{dur:02d}",
+                    "stage": "5. 1-Thumb CTA (Son 4 Saniye)",
+                    "tag": "HEMEN BASLA",
+                    "headline": f"Yoruma '{cta_word}' Yazın",
+                    "body": "12 sayfalık klinik vaka dosyası ve ROI hesabını DM'den alın.",
+                    "metric": "@zeus.bioscience",
+                    "sec": s5,
+                    "visual_direction": "Safe-Zone alt kartta net CTA butonu + loop geçiş karesi",
+                    "camera_zoom": "Sabit odak + ilk kareye döngü (loop) kesmesi",
+                    "music_sfx": "Temiz bildirim 'ding' SFX",
+                    "spoken_line": f"Klinik vaka dosyasını ve karşılaştırmalı ROI tablosunu hemen almak için yoruma {cta_word} yazın.",
+                },
+            ]
+        else:
+            hooks = [
+                f"Herkes ne kazanacağınızı anlatır. Peki Gen-Art'ta tedavi olmazsanız NE KAYBEDERSİNİZ?",
+                f"Zamanınız ve umudunuz standart bir denemeye bırakılmayacak kadar değerli: {short_topic}",
+                "Sorunun gerçek nedenini bilmeden bir tüp bebek denemesi daha yapmak size neye mal olur?",
+            ]
+            cta_word = "GENART"
+            scenes = [
+                {
+                    "timecode": f"00:00 - 00:{t1:02d}",
+                    "stage": "1. Dopamin Kancası (0-3s Hook)",
+                    "tag": "NE KAYBEDERSINIZ?",
+                    "headline": "Gen-Art Olmazsa Ne Kaybedersiniz?",
+                    "body": short_topic,
+                    "metric": "0-3s HOOK",
+                    "sec": s1,
+                    "visual_direction": "Yüksek çözünürlüklü mikroskop görüntüsü + net 'NE KAYBEDERSİNİZ?' başlığı",
+                    "camera_zoom": "0.3 sn hızlı %125 punch-in zoom",
+                    "music_sfx": "Yumuşak ama vurucu sub-bass giriş",
+                    "spoken_line": hooks[0],
+                },
+                {
+                    "timecode": f"00:{t1:02d} - 00:{t2:02d}",
+                    "stage": "2. Kayıp Çerçevesi (Loss Aversion)",
+                    "tag": "ZAMAN & REZERV",
+                    "headline": "Geri Dönmeyen Biyolojik Zaman",
+                    "body": "Yanlış protokolde geçen her ay, yumurta rezervi ve umut kaybıdır.",
+                    "metric": "LOSS AVERSION",
+                    "sec": s2,
+                    "visual_direction": "Takvim yaprakları geçişi + laboratuvar uzmanının dikkatli incelemesi",
+                    "camera_zoom": "2 farklı açı kesmesi, %110 yavaş zoom-in",
+                    "music_sfx": "Duygusal nabız ritmi (-14 dB)",
+                    "spoken_line": f"Notunuzdaki odak noktası tam burada: {idea} Kişiselleştirilmemiş her standart deneme, geri kazanılamayan biyolojik zaman ve duygusal güç kaybıdır.",
+                },
+                {
+                    "timecode": f"00:{t2:02d} - 00:{t3:02d}",
+                    "stage": "3. Chris Voss Kalibre Sorusu",
+                    "tag": "CHRIS VOSS",
+                    "headline": "Bir Deneme Daha Neye Mal Olur?",
+                    "body": "Kök nedeni çözmeden beklemek ailenizi nasıl etkiler?",
+                    "metric": "CALIBRATED Q",
+                    "sec": s3,
+                    "visual_direction": "Hekim / anlatıcı doğrudan kameraya sıcak ve net göz teması",
+                    "camera_zoom": "%130 yakın plan (samimi güven çerçevesi)",
+                    "music_sfx": "Müzik 0.5 sn susar (sessizlik vurgusu), sonra umutlu piyano akoru",
+                    "spoken_line": "Kendinize şunu sorun: Asıl engelin ne olduğunu bilmeden bir deneme daha yapmak ailenizin zamanını ve enerjisini nasıl etkiler?",
+                },
+                {
+                    "timecode": f"00:{t3:02d} - 00:{t4:02d}",
+                    "stage": "4. Gen-Art & ZEUS Bilimsel Güvence",
+                    "tag": "GEN-ART PROTOKOL",
+                    "headline": "Sıfır Termal Hasar, Yüksek Kesinlik",
+                    "body": "İleri embriyoloji, elektriksel AOA ve tam izlenebilir laboratuvar.",
+                    "metric": "CE CLASS IIa",
+                    "sec": s4,
+                    "visual_direction": "Gen-Art modern laboratuvarı + %82.3 2PN klinik başarı grafiği",
+                    "camera_zoom": "Aydınlık klinik çekimi -> %115 yumuşak zoom-out",
+                    "music_sfx": "Sıcak, güven veren yükselen melodi",
+                    "spoken_line": "Gen-Art'ta uygulanan ileri embriyoloji ve sıfır termal hasarlı CE Class IIa aktivasyon protokolüyle şansınızı belirsizliğe bırakmıyoruz.",
+                },
+                {
+                    "timecode": f"00:{t4:02d} - 00:{dur:02d}",
+                    "stage": "5. 1-Thumb CTA (Son 4 Saniye)",
+                    "tag": "ON DEGERLENDIRME",
+                    "headline": f"Yoruma '{cta_word}' Yazın",
+                    "body": "Uzman ekibimizden ön değerlendirme ve bilgi alın.",
+                    "metric": "GEN-ART IVF",
+                    "sec": s5,
+                    "visual_direction": "Safe-Zone alt kartta net CTA + ilk kareye döngü (loop) bağlantısı",
+                    "camera_zoom": "Sabit net odak",
+                    "music_sfx": "Temiz final 'ding' SFX",
+                    "spoken_line": f"Bir sonraki adımınızı şansa bırakmayın. Kişisel ön değerlendirme için yoruma {cta_word} yazın.",
+                },
+            ]
+        full_vo = " ".join(sc["spoken_line"] for sc in scenes)
+        caption = (
+            f"{hooks[0]}\n\n"
+            f"Odak: {idea}\n\n"
+            f"Detaylı protokol ve uzman değerlendirmesi için yoruma '{cta_word}' yazın.\n"
+            f"#GenArt #ZEUSBioscience #IVF #Embriyoloji #TupBebek #MedTech"
+        )
+    else:
+        hooks = [
+            f"Everyone talks about what you gain. What do you LOSE if you ignore this? ({short_topic})",
+            f"Stop repeating standard protocols that drain time and outcomes: {short_topic}",
+            "How does one more unoptimized cycle affect your clinic's reputation and patient trust?",
+        ]
+        cta_word = "PROTOCOL" if is_b2b else "GENART"
+        scenes = [
+            {
+                "timecode": f"00:00 - 00:{t1:02d}",
+                "stage": "1. Dopamine Hook (0-3s)",
+                "tag": "COST OF INACTION",
+                "headline": "What Do You Lose By Waiting?",
+                "body": short_topic,
+                "metric": "0-3s HOOK",
+                "sec": s1,
+                "visual_direction": "Macro microscope visual shock + bold high-contrast headline",
+                "camera_zoom": "Fast 0.3s 125% punch-in zoom",
+                "music_sfx": "Sub-bass whoosh + crisp shutter hit",
+                "spoken_line": hooks[0],
+            },
+            {
+                "timecode": f"00:{t1:02d} - 00:{t2:02d}",
+                "stage": "2. Loss Aversion Breakdown",
+                "tag": "HIDDEN COST",
+                "headline": "Irreplaceable Time & Failed Cycles",
+                "body": "Standard workflows hide preventable biological and financial losses.",
+                "metric": "LOSS AVERSION",
+                "sec": s2,
+                "visual_direction": "Split-screen comparison: outdated protocol vs. precision lab workflow",
+                "camera_zoom": "110% slow push-in with 3s B-roll pattern interrupt",
+                "music_sfx": "Steady clinical pulse (-14 dB)",
+                "spoken_line": f"Here is the reality behind your note: {idea} Every delayed or unstandardized cycle quietly costs irreplaceable biological time and trust.",
+            },
+            {
+                "timecode": f"00:{t2:02d} - 00:{t3:02d}",
+                "stage": "3. Chris Voss Calibrated Question",
+                "tag": "CHRIS VOSS",
+                "headline": "How Would Another Failure Feel?",
+                "body": "What happens if nothing changes over the next 6 months?",
+                "metric": "CALIBRATED Q",
+                "sec": s3,
+                "visual_direction": "Direct-to-camera speaker close-up with clean clinical depth of field",
+                "camera_zoom": "130% tight frame lock",
+                "music_sfx": "0.5s total music silence for emphasis, then rising synth",
+                "spoken_line": "Ask yourself: How would one more preventable failure impact your timeline, your confidence, and the people counting on you?",
+            },
+            {
+                "timecode": f"00:{t3:02d} - 00:{t4:02d}",
+                "stage": "4. Clinical Proof & Authority",
+                "tag": "CE CLASS IIa",
+                "headline": "82.3% 2PN & Zero Thermal Damage",
+                "body": "Peer-reviewed ZEUS & Gen-Art precision backed by ISO 13485.",
+                "metric": "82.3% 2PN",
+                "sec": s4,
+                "visual_direction": "ZEUS ZPS 26 / lab footage + animated 82.3% counter + CE badge",
+                "camera_zoom": "Clean wide clinical shot -> 115% smooth zoom-out",
+                "music_sfx": "Warm, reassuring upward ambient progression",
+                "spoken_line": "With CE Class IIa electrical activation and zero-error lab witnessing, you replace guesswork with peer-reviewed clinical precision.",
+            },
+            {
+                "timecode": f"00:{t4:02d} - 00:{dur:02d}",
+                "stage": "5. 1-Thumb CTA",
+                "tag": "TAKE ACTION",
+                "headline": f"Comment '{cta_word}' Below",
+                "body": "Receive the clinical brief and protocol guide directly via DM.",
+                "metric": "@zeus.bioscience",
+                "sec": s5,
+                "visual_direction": "Safe-Zone bottom CTA pill + seamless loop back to frame 1",
+                "camera_zoom": "Static crisp focus",
+                "music_sfx": "Clean notification chime",
+                "spoken_line": f"Stop leaving outcomes to chance. Comment {cta_word} below and we will send the full clinical brief right away.",
+            },
+        ]
+        full_vo = " ".join(sc["spoken_line"] for sc in scenes)
+        caption = (
+            f"{hooks[0]}\n\n"
+            f"Core Idea: {idea}\n\n"
+            f"Comment '{cta_word}' for the clinical protocol & ROI guide.\n"
+            f"#GenArt #ZEUSBioscience #IVF #Embryology #MedTech #Fertility"
+        )
+
+    return {
+        "title": f"{creative_angle.split('+')[0].strip()} — {short_topic}",
+        "hook_options": hooks,
+        "voiceover_script": full_vo,
+        "caption_and_cta": caption,
+        "scenes": scenes,
+        "source_engine": "ZEUS Multi-Skill Creative Engine (Loss Aversion + Chris Voss + Dopamine + Copy-Editing)",
+    }

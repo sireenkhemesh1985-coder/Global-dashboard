@@ -62,6 +62,7 @@ from zeus_reel_studio import (
     REEL_PRESETS,
     synthesize_elevenlabs_tts,
     render_zeus_reel_mp4,
+    generate_creative_video_scenario,
 )
 from zeus_icons import (
     lucide_icon,
@@ -9187,6 +9188,127 @@ def render_social_media_hub():
 
     with tab4:
         st.markdown('\n        <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(125, 168, 223, 0.25); border-radius: 12px; padding: 18px 22px; margin-bottom: 20px;">\n            <div style="display: flex; justify-content: space-between; align-items: center;">\n                <h4 style="margin: 0; color: #7DA8DF; font-size: 16px;">🎬 MedTech Video Scripts & Turkish Ministry of Health Regulatory Guide</h4>\n                <span style="font-size: 11px; background: rgba(125, 168, 223, 0.15); color: #7DA8DF; padding: 3px 10px; border-radius: 12px; font-weight: 700;">7 Production-Ready Scripts</span>\n            </div>\n            <p style="margin: 8px 0 0 0; color: #94A3B8; font-size: 12.5px; line-height: 1.6;">\n                The scripts below are prepared in full compliance with Turkish Ministry of Health and TİTCK regulations (scientific, targeted at physicians/embryologists, free of advertising elements) along with production plans for global B2B markets.\n            </p>\n        </div>\n        ', unsafe_allow_html=True)
+
+        # =========================================================================
+        # CREATIVE VIDEO NOTE WRITER -> FULL SCENARIO & 1-CLICK .MP4 STUDIO
+        # =========================================================================
+        with st.expander("Creative Video Note Writer -> Full Scenario Architect & .MP4 Video Studio", expanded=True):
+            st.caption("Write any raw video idea or bullet notes (Turkish or English). Combines Loss Aversion ('Ne Kaybeder?'), Chris Voss Calibrated Questions, Dopamine Retention pacing, and Copy-Editing to build a complete scene-by-scene scenario + instant .MP4 video.")
+            nw_idea = st.text_area(
+                "Your Video Idea / Raw Notes (Write freely):",
+                value=st.session_state.get("nw_idea_saved", "Gen-Art'ta tedavi olmazsa hastalar ne kaybeder? Zaman, yumurta rezervi ve tekrarlayan başarısız denemeler. ZEUS ZPS 26 ile sıfır termal hasar ve %82.3 döllenme."),
+                height=105,
+                key="nw_raw_idea_input"
+            )
+            nw_c1, nw_c2, nw_c3, nw_c4, nw_c5 = st.columns([1.3, 1.1, 1.4, 0.8, 0.9])
+            with nw_c1:
+                nw_aud = st.selectbox("Target Audience:", ["Gen-Art Patient / Couple (B2C)", "IVF Clinic / Embryologist (B2B)", "Global Distributor / Investor"], key="nw_aud")
+            with nw_c2:
+                nw_plat = st.selectbox("Platform:", ["Instagram Reels (9:16)", "YouTube Shorts (9:16)", "TikTok (9:16)", "LinkedIn Video (16:9)"], key="nw_plat")
+            with nw_c3:
+                nw_angle = st.selectbox("Creative Angle:", ["Loss Aversion ('Ne Kaybeder?') + Chris Voss", "Clinical Shock & Scientific Proof", "Empathy & Patient Story", "Contrarian / Myth-Busting"], key="nw_angle")
+            with nw_c4:
+                nw_dur = st.selectbox("Duration:", [20, 30, 45, 60], index=1, key="nw_dur")
+            with nw_c5:
+                nw_lang = st.selectbox("Language:", ["Turkish", "English"], key="nw_lang")
+
+            if st.button("Generate Creative Scenario & Director's Blueprint", type="primary", use_container_width=True, key="btn_nw_gen_scenario"):
+                st.session_state["nw_idea_saved"] = nw_idea
+                _g_key = st.session_state.get("custom_gemini_key", os.environ.get("GEMINI_API_KEY", ""))
+                st.session_state["nw_scenario"] = generate_creative_video_scenario(
+                    idea_notes=nw_idea,
+                    audience=nw_aud,
+                    platform=nw_plat,
+                    creative_angle=nw_angle,
+                    duration_sec=int(nw_dur),
+                    language=nw_lang,
+                    gemini_api_key=_g_key,
+                )
+
+            scn = st.session_state.get("nw_scenario")
+            if scn:
+                st.success(f"**Scenario Ready ({scn.get('source_engine', 'ZEUS Creative Engine')}):** {scn.get('title', '')}")
+
+                # Instant Viral Score & Dopamine Retention Verdict
+                _scn_vo = scn.get("voiceover_script", "")
+                _scn_vp = evaluate_video_virality(_scn_vo, platform=nw_plat, duration_sec=float(nw_dur), has_audio=True, has_captions=True)
+                _scn_dp = analyze_video_dopamine_retention(_scn_vo, platform=nw_plat, duration_sec=float(nw_dur), has_music=True, has_captions=True, has_zoom_cuts=True)
+                sm1, sm2, sm3, sm4 = st.columns(4)
+                sm1.metric("Viral Score", f"{_scn_vp['total_score']} / 100")
+                sm2.metric("3s Hook Hold", f"{_scn_dp['three_sec_hold_pct']}%")
+                sm3.metric("Predicted Completion", f"{_scn_dp['predicted_completion_pct']}%")
+                sm4.metric("Scenes", f"{len(scn.get('scenes', []))} Scenes")
+
+                st.markdown("**1. 3 Creative 0-3s Hook Options (Pick Your Favorite)**")
+                for h_i, h_txt in enumerate(scn.get("hook_options", []), 1):
+                    st.info(f"**Hook {h_i}:** {h_txt}")
+
+                st.markdown("**2. Scene-by-Scene Production Scenario (Visuals, Camera/Zoom, Music/SFX, Spoken Line)**")
+                scn_rows = [
+                    {
+                        "Timecode": s.get("timecode", ""),
+                        "Stage": s.get("stage", ""),
+                        "On-Screen Headline": s.get("headline", ""),
+                        "Visual / B-Roll": s.get("visual_direction", ""),
+                        "Camera / Zoom": s.get("camera_zoom", ""),
+                        "Music & SFX": s.get("music_sfx", ""),
+                        "Spoken Voiceover": s.get("spoken_line", ""),
+                    }
+                    for s in scn.get("scenes", [])
+                ]
+                st.dataframe(pd.DataFrame(scn_rows), use_container_width=True, hide_index=True)
+
+                nw_vo_edit = st.text_area("3. Editable Full Spoken Voiceover Script:", value=_scn_vo, height=110, key="nw_vo_edited")
+                st.text_area("4. Post Caption & 1-Thumb CTA:", value=scn.get("caption_and_cta", ""), height=90, key="nw_caption_out")
+
+                # Export Scenario TXT + 1-Click MP4 Render from Custom Scenario
+                scn_txt_export = (
+                    f"TITLE: {scn.get('title', '')}\nPLATFORM: {nw_plat} | DURATION: {nw_dur}s\n\n"
+                    f"HOOKS:\n" + "\n".join(f"- {h}" for h in scn.get("hook_options", [])) + "\n\n"
+                    f"VOICEOVER:\n{nw_vo_edit}\n\nSCENES:\n"
+                    + "\n".join(f"[{s.get('timecode')}] {s.get('stage')} | Visual: {s.get('visual_direction')} | Zoom: {s.get('camera_zoom')} | Audio: {s.get('music_sfx')} | Line: {s.get('spoken_line')}" for s in scn.get("scenes", []))
+                )
+                act1, act2 = st.columns(2)
+                with act1:
+                    st.download_button(
+                        "Download Full Scenario (.TXT)",
+                        data=scn_txt_export.encode("utf-8"),
+                        file_name="zeus_creative_video_scenario.txt",
+                        mime="text/plain",
+                        use_container_width=True,
+                        key="dl_nw_scenario_txt",
+                    )
+                with act2:
+                    if st.button("Generate .MP4 Video From This Scenario Now", type="primary", use_container_width=True, key="btn_nw_render_mp4"):
+                        with st.spinner("Rendering your custom scenario into .MP4 video..."):
+                            try:
+                                _el_k = st.session_state.get("custom_elevenlabs_key", os.environ.get("ELEVENLABS_API_KEY", ""))
+                                _mp3_b = None
+                                if _el_k:
+                                    _mp3_b, _tts_e = synthesize_elevenlabs_tts(nw_vo_edit, _el_k)
+                                _aspect_nw = "9:16" if "9:16" in nw_plat else "16:9"
+                                _mp4_p, _mp3_p, _dur_p = render_zeus_reel_mp4(
+                                    scenes=scn.get("scenes", []),
+                                    aspect=_aspect_nw,
+                                    mp3_bytes=_mp3_b,
+                                )
+                                st.session_state["nw_rendered_mp4"] = _mp4_p
+                                st.success(f"Video rendered ({round(_dur_p, 1)}s) — ready to preview and download below!")
+                            except Exception as _r_err:
+                                st.error(f"Video render error (your scenario text is still ready above): {_r_err}")
+
+                if st.session_state.get("nw_rendered_mp4") and os.path.exists(st.session_state["nw_rendered_mp4"]):
+                    _v_path = st.session_state["nw_rendered_mp4"]
+                    st.video(_v_path)
+                    with open(_v_path, "rb") as _vf:
+                        st.download_button(
+                            "Download Generated Custom Video (.MP4)",
+                            data=_vf.read(),
+                            file_name=os.path.basename(_v_path),
+                            mime="video/mp4",
+                            use_container_width=True,
+                            key="dl_nw_custom_mp4",
+                        )
 
         # =========================================================================
         # GEN-ART LOSS AVERSION ('NE KAYBEDER?') & CHRIS VOSS VIDEO/AD/BLOG HOOKS
