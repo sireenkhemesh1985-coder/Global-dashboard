@@ -9214,7 +9214,7 @@ def render_social_media_hub():
 
             if st.button("Generate Creative Scenario & Director's Blueprint", type="primary", use_container_width=True, key="btn_nw_gen_scenario"):
                 st.session_state["nw_idea_saved"] = nw_idea
-                _g_key = st.session_state.get("custom_gemini_key", os.environ.get("GEMINI_API_KEY", ""))
+                _g_key = st.session_state.get("custom_gemini_key") or get_gemini_api_key() or ""
                 st.session_state["nw_scenario"] = generate_creative_video_scenario(
                     idea_notes=nw_idea,
                     audience=nw_aud,
