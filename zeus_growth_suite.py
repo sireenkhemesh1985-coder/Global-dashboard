@@ -180,7 +180,7 @@ def run_seo_audit(
     return {"score": score, "word_count": wc, "findings": findings}
 
 
-def run_ai_seo_audit(content_text: str, brand_name: str = "ZEUS Bioscience / Gen-Art", target_query: str = "") -> Dict[str, Any]:
+def run_ai_seo_audit(content_text: str, brand_name: str = "ZEUS Bioscience", target_query: str = "") -> Dict[str, Any]:
     """Runs AEO / GEO / AI Search Citation Readiness Audit (ChatGPT, Perplexity, AI Overviews, Claude)."""
     txt = (content_text or "").strip()
     lower = txt.lower()
@@ -336,10 +336,10 @@ def run_copy_editing_seven_sweeps(raw_copy: str) -> Dict[str, Any]:
 
 
 def build_analytics_tracking_plan(
-    funnel_name: str = "Gen-Art / ZEUS Lead & Clinical Demo Funnel",
+    funnel_name: str = "ZEUS Bioscience Lead & Clinical Demo Funnel",
     utm_source: str = "instagram",
     utm_medium: str = "paid_social",
-    utm_campaign: str = "genart_loss_aversion_q4",
+    utm_campaign: str = "zeus_loss_aversion_q4",
     base_url: str = "https://zeusbioscience.com/demo",
     period_spend: float = 2500.0,
     closed_window_leads: int = 42,
@@ -382,7 +382,7 @@ def build_analytics_tracking_plan(
 
 def run_full_site_diagnostic(
     url: str,
-    brand_name: str = "ZEUS Bioscience / Gen-Art",
+    brand_name: str = "ZEUS Bioscience",
     target_keyword: str = "IVF oocyte activation & embryology clinic",
 ) -> Dict[str, Any]:
     """

@@ -220,7 +220,7 @@ def analyze_video_dopamine_retention(
     has_zoom_cuts: bool = True,
 ) -> Dict[str, Any]:
     """
-    Dopamine-curve second-by-second retention & drop-off analyzer for MedTech/Gen-Art videos.
+    Dopamine-curve second-by-second retention & drop-off analyzer for MedTech/ZEUS Bioscience videos.
     Predicts where viewers drop off, whether the video will succeed ('Basaracak mi?'),
     reconstructs weak spots, and outputs a second-by-second Director Edit Sheet (Zoom, Music, Graphics).
     """
@@ -236,7 +236,7 @@ def analyze_video_dopamine_retention(
         ]
     )
     has_voss = any(k in lower for k in ["nasıl", "nasil", "ne ", "how ", "what ", "?"])
-    has_cta = any(k in lower for k in ["comment", "yorum", "protocol", "genart", "dm", "link", "kaydet", "save"])
+    has_cta = any(k in lower for k in ["comment", "yorum", "protocol", "zeus", "dm", "link", "kaydet", "save"])
     has_proof = any(k in lower for k in ["ce ", "mdr", "82.3", "iso", "eshre", "clinical", "klinik", "zps", "aoa", "rfid"])
 
     # Simulate second-by-second retention curve [0..dur]
@@ -268,7 +268,7 @@ def analyze_video_dopamine_retention(
             "second_window": "00:00 - 00:03",
             "estimated_loss_pct": round(100.0 - three_sec_hold, 1),
             "reason": "İlk 3 saniyede görsel şok veya 'Ne Kaybeder?' merak boşluğu yok; izleyici kaydırıp geçiyor.",
-            "fix": "Açılışı logo/tanıtımla değil, mikroskop altında hücre/ICSI yakın planı + 'Gen-Art'ta tedavi olmazsanız NE KAYBEDERSİNİZ?' kancasıyla başlatın.",
+            "fix": "Açılışı logo/tanıtımla değil, mikroskop altında hücre/ICSI yakın planı + 'ZEUS Bioscience protokolüne geçmezsenız NE KAYBEDERSİNİZ?' kancasıyla başlatın.",
         })
     if not has_zoom_cuts or not has_captions:
         t_mid = max(4, int(dur * 0.25))
@@ -292,7 +292,7 @@ def analyze_video_dopamine_retention(
             "second_window": f"00:{t_end:02d} - 00:{dur:02d}",
             "estimated_loss_pct": 9.8,
             "reason": "Video sonunda tek hamlelik (1-Thumb) net bir aksiyon çağrısı yok; izleyici etkileşim vermeden çıkıyor.",
-            "fix": "Son 4 saniyede 'Klinik değerlendirme için yoruma GENART / PROTOCOL yazın' CTA kartını ekrana sabitleyin.",
+            "fix": "Son 4 saniyede 'Klinik değerlendirme için yoruma PROTOCOL yazın' CTA kartını ekrana sabitleyin.",
         })
 
     if not drop_points:
@@ -334,7 +334,7 @@ def analyze_video_dopamine_retention(
             "Bolum": "2. Sorun & Eylemsizlik Bedeli",
             "Kamera / Zoom": "2 farkli aci kesmesi (Doktor/Embriyolog + Lab B-Roll), %110 yavas zoom-in",
             "Muzik & SFX": "Ritim sabitlenir, kalp atisi/klinik nabiz alt sesi (-14 dB)",
-            "Grafik & Altyazi": "Karsilastirma karti: Standart Protokol vs. Gen-Art / ZEUS ZPS 26",
+            "Grafik & Altyazi": "Karsilastirma karti: Standart Protokol vs. ZEUS Bioscience ZPS 26",
             "Dopamin Tetikleyici": "3-4 saniyede bir kadraj degisimi ile dikkat sifirlama (Pattern Interrupt)",
         },
         {
@@ -350,7 +350,7 @@ def analyze_video_dopamine_retention(
             "Bolum": "4. Cozum & Otorite Kapanisi",
             "Kamera / Zoom": "Temiz klinik ortam genis aci -> %115 yumusak zoom-out",
             "Muzik & SFX": "Guven veren sicak piyano/ambient yukselis",
-            "Grafik & Altyazi": "Gen-Art & ZEUS akreditasyon rozetleri (CE Class IIa / ISO 13485)",
+            "Grafik & Altyazi": "ZEUS Bioscience akreditasyon rozetleri (CE Class IIa / ISO 13485)",
             "Dopamin Tetikleyici": "Bilissel rahatlama + net bilimsel guven transferi",
         },
         {
@@ -358,7 +358,7 @@ def analyze_video_dopamine_retention(
             "Bolum": "5. 1-Thumb CTA (Son 4 Saniye)",
             "Kamera / Zoom": "Sabit odakli portre veya dongu (loop) baslangic karesine baglanti",
             "Muzik & SFX": "Temiz final ding / bildirim SFX",
-            "Grafik & Altyazi": "Alt guvenli bolgede (Safe-Zone) 'Yoruma GENART / PROTOCOL yaz' butonu",
+            "Grafik & Altyazi": "Alt guvenli bolgede (Safe-Zone) 'Yoruma PROTOCOL yaz' butonu",
             "Dopamin Tetikleyici": "Loop kapanis: Son cumle ilk saniyeye baglanarak tekrar izleme tetikler",
         },
     ]

@@ -54,7 +54,7 @@ from zeus_customer_behavior import (
     run_synthetic_market_research,
     analyze_customer_behavior_and_psychology,
     evaluate_market_segments_jtbd,
-    generate_genart_loss_aversion_and_voss_pack,
+    generate_zeus_loss_aversion_and_voss_pack,
 )
 from zeus_reel_studio import (
     ELEVENLABS_VOICES,
@@ -9196,13 +9196,13 @@ def render_social_media_hub():
             st.caption("Write any raw video idea or bullet notes (Turkish or English). Combines Loss Aversion ('Ne Kaybeder?'), Chris Voss Calibrated Questions, Dopamine Retention pacing, and Copy-Editing to build a complete scene-by-scene scenario + instant .MP4 video.")
             nw_idea = st.text_area(
                 "Your Video Idea / Raw Notes (Write freely):",
-                value=st.session_state.get("nw_idea_saved", "Gen-Art'ta tedavi olmazsa hastalar ne kaybeder? Zaman, yumurta rezervi ve tekrarlayan başarısız denemeler. ZEUS ZPS 26 ile sıfır termal hasar ve %82.3 döllenme."),
+                value=st.session_state.get("nw_idea_saved", "ZEUS Bioscience protokolüne geçmezse hastalar ne kaybeder? Zaman, yumurta rezervi ve tekrarlayan başarısız denemeler. ZEUS ZPS 26 ile sıfır termal hasar ve %82.3 döllenme."),
                 height=105,
                 key="nw_raw_idea_input"
             )
             nw_c1, nw_c2, nw_c3, nw_c4, nw_c5 = st.columns([1.3, 1.1, 1.4, 0.8, 0.9])
             with nw_c1:
-                nw_aud = st.selectbox("Target Audience:", ["Gen-Art Patient / Couple (B2C)", "IVF Clinic / Embryologist (B2B)", "Global Distributor / Investor"], key="nw_aud")
+                nw_aud = st.selectbox("Target Audience:", ["IVF Clinic / Embryologist (B2B)", "IVF Clinic / Embryologist (B2B)", "Global Distributor / Investor"], key="nw_aud")
             with nw_c2:
                 nw_plat = st.selectbox("Platform:", ["Instagram Reels (9:16)", "YouTube Shorts (9:16)", "TikTok (9:16)", "LinkedIn Video (16:9)"], key="nw_plat")
             with nw_c3:
@@ -9311,16 +9311,16 @@ def render_social_media_hub():
                         )
 
         # =========================================================================
-        # GEN-ART LOSS AVERSION ('NE KAYBEDER?') & CHRIS VOSS VIDEO/AD/BLOG HOOKS
+        # ZEUS BIOSCIENCE LOSS AVERSION ('NE KAYBEDER?') & CHRIS VOSS VIDEO/AD/BLOG HOOKS
         # =========================================================================
-        with st.expander("Gen-Art 'Ne Kaybeder?' (Loss Aversion) + Chris Voss Calibrated Question Script & Ad/Blog Pack", expanded=False):
-            st.caption("Frame what the patient or clinic LOSES by not treating at Gen-Art, paired with Chris Voss 'How / What' Calibrated Questions for Reels, Ads, and Blog.")
+        with st.expander("ZEUS Bioscience 'Ne Kaybeder?' (Loss Aversion) + Chris Voss Calibrated Question Script & Ad/Blog Pack", expanded=False):
+            st.caption("Frame what the patient or clinic LOSES by not adopting ZEUS Bioscience, paired with Chris Voss 'How / What' Calibrated Questions for Reels, Ads, and Blog.")
             v_c1, v_c2 = st.columns(2)
             with v_c1:
-                v_aud = st.selectbox("Audience:", ["Patient / Couple (Gen-Art B2C)", "IVF Clinic / Embryologist (B2B)"], key="vid_ga_aud")
+                v_aud = st.selectbox("Audience:", ["IVF Clinic Director / Medical Director (B2B)", "IVF Clinic / Embryologist (B2B)"], key="vid_ga_aud")
             with v_c2:
-                v_top = st.selectbox("Protocol / Product:", ["Gen-Art IVF & ZEUS ZPS 26 (Electrical AOA)", "Gen-Art Witnessing & Mismatch Blocker (RFID)", "Gen-Art BioPSafe & PGT Biopsy"], key="vid_ga_top")
-            v_pack = generate_genart_loss_aversion_and_voss_pack(focus_topic=v_top, audience=v_aud)
+                v_top = st.selectbox("Protocol / Product:", ["ZEUS ZPS 26 (Electrical AOA) & 1-Year Lyophilized Media", "ZEUS Mismatch Blocker (RFID Witnessing)", "ZEUS BioPSafe (Embryo Biopsy & Tubing)"], key="vid_ga_top")
+            v_pack = generate_zeus_loss_aversion_and_voss_pack(focus_topic=v_top, audience=v_aud)
             st.text_area("0-30s Reels Voiceover (Loss Aversion + Chris Voss):", value=v_pack["video_pack"]["full_voiceover"], height=95, key="vid_ga_vo")
             st.text_area("Meta / Instagram Ad Copy:", value=v_pack["ads_pack"]["meta_instagram_ad"], height=150, key="vid_ga_ad")
             st.info(f"**Blog Opening:** {v_pack['blog_pack']['opening_paragraph']}")
@@ -14212,7 +14212,7 @@ ZEUS_GLOBAL_REFERENCE_NETWORK_2026 = {
         {'name': 'F&D Biotech Co. & Orient Hospital', 'country': 'Syria', 'region': 'MENA', 'highlight': 'Ongoing clinical operations in the Damascus region.'}
     ],
     'domestic_centers': [
-        {'name': 'Ankara Gen-Art IVF', 'city': 'Ankara', 'type': 'Founding Reference Center (Prof. Dr. Volkan Baltacı)'},
+        {'name': 'Ankara ZEUS Bioscience IVF', 'city': 'Ankara', 'type': 'Founding Reference Center (Prof. Dr. Volkan Baltacı)'},
         {'name': 'Sis Medikal Ankara', 'city': 'Ankara', 'type': 'Medical R&D & Clinical Application'},
         {'name': 'Istanbul University Çapa Faculty of Medicine', 'city': 'Istanbul', 'type': 'Academic Reference & University Hospital'},
         {'name': 'Istanbul Memorial Şişli IVF (Consumables & Technology)', 'city': 'Istanbul', 'type': 'JCI-Accredited International Reference'},
@@ -14377,7 +14377,7 @@ ZEUS_CLINICAL_DEVICE_PORTFOLIO = {
         'category': 'Cryobiology, High-Density Vitrification & Tank Optimization Ecosystem',
         'icon': '❄️',
         'tagline': 'Patented Cryo-Architecture Increasing Existing Liquid Nitrogen Tank Capacity by 4X',
-        'manual_model': 'ZEUS Smart Cryo-Tools Vitrification Architecture (ZEUS Bioscience / GenArt)',
+        'manual_model': 'ZEUS Smart Cryo-Tools Vitrification Architecture (ZEUS Bioscience)',
         'catalog_codes': {
             'smart_straws': 'ZCT25-001FT / ZCT25-001RT (Triangular-Geometry, Shortenable Smart Straws)',
             'octagonal_goblet': 'ZCT25-002 (8-Straw Capacity Octagonal Goblet with Liquid Nitrogen Reservoir)',
@@ -16180,7 +16180,7 @@ def render_quick_b2b_csv_uploader():
                     st.toast(f"✅ {len(new_contacts)} new decision-makers imported into the system!", icon="✅")
                     st.rerun()
             with col_b2:
-                sample_b2b_csv = 'email,first_name,last_name,company_name,title,website,linkedin_url,industry,personalization,score,country\ncarlos.simon@ivirma.com,Carlos,Simon,IVI-RMA Global,Scientific Director,https://ivi-rma.com,https://linkedin.com/in/carlossimon,IVF / ART,Leading AOA and PGT-A clinic,98,Spain\nlaura.rienzi@generaglobal.it,Laura,Rienzi,GeneraLife Rome,Head of Embryology,https://generalife.com,https://linkedin.com/in/laurarienzi,Reproductive Medicine,High cycle volume clinic,96,Italy\nvolkan.baltaci@genart.com.tr,Volkan,Baltaci,Gen-Art IVF,Scientific Director,https://genart.com.tr,https://linkedin.com/in/volkanbaltaci,IVF / Genetics,Leading researcher in electrical AOA,99,Türkiye\n'
+                sample_b2b_csv = 'email,first_name,last_name,company_name,title,website,linkedin_url,industry,personalization,score,country\ncarlos.simon@ivirma.com,Carlos,Simon,IVI-RMA Global,Scientific Director,https://ivi-rma.com,https://linkedin.com/in/carlossimon,IVF / ART,Leading AOA and PGT-A clinic,98,Spain\nlaura.rienzi@generaglobal.it,Laura,Rienzi,GeneraLife Rome,Head of Embryology,https://generalife.com,https://linkedin.com/in/laurarienzi,Reproductive Medicine,High cycle volume clinic,96,Italy\nvolkan.baltaci@zeus.com.tr,Volkan,Baltaci,ZEUS Bioscience IVF,Scientific Director,https://zeus.com.tr,https://linkedin.com/in/volkanbaltaci,IVF / Genetics,Leading researcher in electrical AOA,99,Türkiye\n'
                 st.download_button(
                     '📥 Download Sample Sellbird CSV',
                     data=sample_b2b_csv.encode('utf-8-sig'),
@@ -16252,7 +16252,7 @@ def render_universal_csv_importer_hub():
                         st.success(f"{len(new_batch)} contacts added. You can now search and send emails directly in Module 4: B2B Outreach & Decision-Maker Finder.")
                         st.rerun()
                 with col_imp_act2:
-                    sample_b2b_csv = 'email,first_name,last_name,company_name,title,website,linkedin_url,industry,personalization,score,country\ncarlos.simon@ivirma.com,Carlos,Simon,IVI-RMA Global,Scientific Director,https://ivi-rma.com,https://linkedin.com/in/carlossimon,IVF / ART,Leading AOA and PGT-A clinic,98,Spain\nlaura.rienzi@generaglobal.it,Laura,Rienzi,GeneraLife Rome,Head of Embryology,https://generalife.com,https://linkedin.com/in/laurarienzi,Reproductive Medicine,High cycle volume clinic,96,Italy\nvolkan.baltaci@genart.com.tr,Volkan,Baltaci,Gen-Art IVF,Scientific Director,https://genart.com.tr,https://linkedin.com/in/volkanbaltaci,IVF / Genetics,Leading researcher in electrical AOA,99,Türkiye\n'
+                    sample_b2b_csv = 'email,first_name,last_name,company_name,title,website,linkedin_url,industry,personalization,score,country\ncarlos.simon@ivirma.com,Carlos,Simon,IVI-RMA Global,Scientific Director,https://ivi-rma.com,https://linkedin.com/in/carlossimon,IVF / ART,Leading AOA and PGT-A clinic,98,Spain\nlaura.rienzi@generaglobal.it,Laura,Rienzi,GeneraLife Rome,Head of Embryology,https://generalife.com,https://linkedin.com/in/laurarienzi,Reproductive Medicine,High cycle volume clinic,96,Italy\nvolkan.baltaci@zeus.com.tr,Volkan,Baltaci,ZEUS Bioscience IVF,Scientific Director,https://zeus.com.tr,https://linkedin.com/in/volkanbaltaci,IVF / Genetics,Leading researcher in electrical AOA,99,Türkiye\n'
                     st.download_button(
                         '📥 Download Sample Sellbird CSV',
                         data=sample_b2b_csv.encode('utf-8-sig'),
@@ -33025,7 +33025,7 @@ elif active_view == 'SEO, AI Search, CRO, Copy & Analytics':
         <div style="font-size:11px;font-weight:700;color:#7DA8DF;letter-spacing:0.08em;text-transform:uppercase;">ZEUS GROWTH &amp; CONVERSION INTELLIGENCE</div>
         <h2 style="margin:4px 0 6px 0;color:#F8FAFC;font-size:22px;font-weight:700;">SEO Audit, AI Search (AEO/GEO), CRO, Copy Editing &amp; Analytics</h2>
         <div style="color:#94A3B8;font-size:13px;">
-            Unified execution hub integrating <code>seo-audit</code>, <code>ai-seo</code>, <code>cro</code>, <code>copy-editing</code>, and <code>analytics</code> skills for ZEUS Bioscience &amp; Gen-Art.
+            Unified execution hub integrating <code>seo-audit</code>, <code>ai-seo</code>, <code>cro</code>, <code>copy-editing</code>, and <code>analytics</code> skills for ZEUS Bioscience.
         </div>
     </div>
     ''', unsafe_allow_html=True)
@@ -33046,7 +33046,7 @@ elif active_view == 'SEO, AI Search, CRO, Copy & Analytics':
         with fs_c1:
             fs_url = st.text_input("Denetlenecek Site URL:", value="https://zeusbioscience.com", key="gs_fs_url")
         with fs_c2:
-            fs_brand = st.text_input("Marka:", value="ZEUS Bioscience / Gen-Art", key="gs_fs_brand")
+            fs_brand = st.text_input("Marka:", value="ZEUS Bioscience", key="gs_fs_brand")
         with fs_c3:
             fs_kw = st.text_input("Hedef Arama Kelimesi:", value="IVF oocyte activation & embryology", key="gs_fs_kw")
 
@@ -33127,7 +33127,7 @@ elif active_view == 'SEO, AI Search, CRO, Copy & Analytics':
 
     with gs_t2:
         st.markdown("#### AI Search Optimization (ChatGPT, Perplexity, Google AI Overviews, Claude)")
-        ai_brand = st.text_input("Brand / Entity Name:", value="ZEUS Bioscience / Gen-Art", key="gs_ai_brand")
+        ai_brand = st.text_input("Brand / Entity Name:", value="ZEUS Bioscience", key="gs_ai_brand")
         ai_query = st.text_input("Target AI Prompt / Query:", value="What is the safest electrical oocyte activation system for TFF rescue?", key="gs_ai_query")
         ai_content = st.text_area(
             "Page / Article Content to Audit for AI Extractability:",
@@ -33143,11 +33143,11 @@ elif active_view == 'SEO, AI Search, CRO, Copy & Analytics':
     with gs_t3:
         st.markdown("#### Conversion Rate Optimization (CRO) Page & Form Audit")
         cr1, cr2, cr3 = st.columns(3)
-        cro_type = cr1.selectbox("Page Type:", ["Landing Page", "Pricing / ROI Page", "Lead / Demo Form", "Treatment Page (Gen-Art)"], key="gs_cro_type")
+        cro_type = cr1.selectbox("Page Type:", ["Landing Page", "Pricing / ROI Page", "Lead / Demo Form", "Clinical Product Page (ZEUS)"], key="gs_cro_type")
         cro_fields = cr2.number_input("Lead Form Fields Count:", 1, 20, 6, key="gs_cro_fields")
         cro_proof = cr3.checkbox("Clinical / Social Proof Near CTA", value=True, key="gs_cro_proof")
         cro_head = st.text_input("Hero Headline:", value="Don't Lose Another Cycle to Unstandardized IVF Protocols", key="gs_cro_head")
-        cro_val = st.text_area("Subheadline / Value Proposition:", value="See how Gen-Art and ZEUS ZPS 26 protect ovarian time and lift 2PN fertilization to 82.3% without chemical toxicity.", height=75, key="gs_cro_val")
+        cro_val = st.text_area("Subheadline / Value Proposition:", value="See how ZEUS Bioscience ZPS 26 protect ovarian time and lift 2PN fertilization to 82.3% without chemical toxicity.", height=75, key="gs_cro_val")
         cro_cta = st.text_input("Primary CTA Button Copy:", value="Submit", key="gs_cro_cta")
 
         cro_res = run_cro_audit(cro_type, cro_head, cro_cta, cro_val, int(cro_fields), cro_proof)
@@ -33182,14 +33182,14 @@ elif active_view == 'SEO, AI Search, CRO, Copy & Analytics':
         an1, an2, an3 = st.columns(3)
         an_src = an1.text_input("utm_source:", value="instagram", key="gs_an_src")
         an_med = an2.text_input("utm_medium:", value="paid_social", key="gs_an_med")
-        an_cmp = an3.text_input("utm_campaign:", value="genart_loss_aversion_q4", key="gs_an_cmp")
+        an_cmp = an3.text_input("utm_campaign:", value="zeus_loss_aversion_q4", key="gs_an_cmp")
         an_url = st.text_input("Destination Landing URL:", value="https://zeusbioscience.com/demo", key="gs_an_url")
         an4, an5, an6 = st.columns(3)
         an_spend = an4.number_input("Closed-Window Ad Spend ($):", 0.0, 500000.0, 2500.0, step=100.0, key="gs_an_spend")
         an_closed = an5.number_input("Closed-Window Leads:", 1, 50000, 42, key="gs_an_closed")
         an_pending = an6.number_input("Pending Cohort Leads (Excluded):", 0, 50000, 8, key="gs_an_pending")
 
-        an_res = build_analytics_tracking_plan("Gen-Art / ZEUS Funnel", an_src, an_med, an_cmp, an_url, an_spend, int(an_closed), int(an_pending))
+        an_res = build_analytics_tracking_plan("ZEUS Bioscience Funnel", an_src, an_med, an_cmp, an_url, an_spend, int(an_closed), int(an_pending))
         st.code(an_res["utm_url"], language="text")
         st.info(an_res["integrity_note"])
         st.dataframe(pd.DataFrame(an_res["events"]), use_container_width=True, hide_index=True)
@@ -33209,7 +33209,7 @@ elif active_view == 'Customer Behavior & Market Fit':
         "1. Synthetic Market Research (Country & Demography)",
         "2. Customer Research & Marketing Psychology",
         "3. Product & Segment Fit (JTBD Matrix)",
-        "4. Gen-Art Loss Aversion & Chris Voss (Ads, Blog & Video)"
+        "4. ZEUS Bioscience Loss Aversion & Chris Voss (Ads, Blog & Video)"
     ])
 
     all_countries = sorted(list(GLOBAL_COUNTRY_BUYING_BEHAVIOR.keys())) if "GLOBAL_COUNTRY_BUYING_BEHAVIOR" in globals() else ["Germany", "Egypt", "Saudi Arabia", "UAE", "Turkey", "Brazil"]
@@ -33394,25 +33394,25 @@ elif active_view == 'Customer Behavior & Market Fit':
         )
 
     with cb_t4:
-        st.markdown("#### Gen-Art 'Ne Kaybeder?' (Loss Aversion) & Chris Voss Calibrated Questions — Ads, Blog & Video")
-        st.caption("Everyone else writes what the customer gains. Here we frame what the patient/clinic LOSES if they do NOT choose Gen-Art, paired with Chris Voss 'How / What' Calibrated Questions.")
+        st.markdown("#### ZEUS Bioscience 'Ne Kaybeder?' (Loss Aversion) & Chris Voss Calibrated Questions — Ads, Blog & Video")
+        st.caption("Everyone else writes what the customer gains. Here we frame what the patient/clinic LOSES if they do NOT choose ZEUS Bioscience, paired with Chris Voss 'How / What' Calibrated Questions.")
         g1, g2, g3 = st.columns(3)
         with g1:
-            ga_audience = st.selectbox("Target Audience:", ["Patient / Couple (Gen-Art B2C)", "IVF Clinic / Embryologist (B2B)"], key="cb_ga_aud")
+            ga_audience = st.selectbox("Target Audience:", ["IVF Clinic Director / Medical Director (B2B)", "IVF Clinic / Embryologist (B2B)"], key="cb_ga_aud")
         with g2:
-            ga_topic = st.selectbox("Focus Protocol / Product:", ["Gen-Art IVF & ZEUS ZPS 26 (Electrical AOA)", "Gen-Art Witnessing & Mismatch Blocker (RFID)", "Gen-Art BioPSafe & PGT Biopsy", "Gen-Art Smart Cryo & Vitrification"], key="cb_ga_topic")
+            ga_topic = st.selectbox("Focus Protocol / Product:", ["ZEUS ZPS 26 (Electrical AOA) & 1-Year Lyophilized Media", "ZEUS Mismatch Blocker (RFID Witnessing)", "ZEUS BioPSafe (Embryo Biopsy & Tubing)", "ZEUS Smart Cryo & Vitrification"], key="cb_ga_topic")
         with g3:
             ga_country = st.selectbox("Target Market:", all_countries, index=all_countries.index("Turkey") if "Turkey" in all_countries else 0, key="cb_ga_country")
 
-        ga_pack = generate_genart_loss_aversion_and_voss_pack(focus_topic=ga_topic, audience=ga_audience, country=ga_country)
+        ga_pack = generate_zeus_loss_aversion_and_voss_pack(focus_topic=ga_topic, audience=ga_audience, country=ga_country)
 
-        st.markdown("**1. Cost of Inaction Matrix ('Ne Kazanır?' vs. Gen-Art 'Ne Kaybeder?')**")
+        st.markdown("**1. Cost of Inaction Matrix ('Ne Kazanır?' vs. ZEUS Bioscience 'Ne Kaybeder?')**")
         for l_item in ga_pack["losses"]:
             st.markdown(f'''
             <div style="background:#0B111C;border:1px solid #263347;border-left:3px solid #EF4444;border-radius:8px;padding:12px 14px;margin-bottom:8px;">
                 <div style="color:#F87171;font-weight:700;font-size:13px;">{l_item['dimension']}</div>
                 <div style="color:#64748B;font-size:11.5px;margin-top:3px;"><em>Conventional ('What You Gain'):</em> {l_item['conventional_gain']}</div>
-                <div style="color:#F8FAFC;font-size:13px;margin-top:5px;"><strong>Gen-Art Loss Frame ('Ne Kaybeder?'):</strong> {l_item['genart_loss_frame']}</div>
+                <div style="color:#F8FAFC;font-size:13px;margin-top:5px;"><strong>ZEUS Bioscience Loss Frame ('Ne Kaybeder?'):</strong> {l_item['zeus_loss_frame']}</div>
                 <div style="color:#94A3B8;font-size:12px;margin-top:3px;"><strong>EN:</strong> {l_item['en_frame']}</div>
             </div>
             ''', unsafe_allow_html=True)

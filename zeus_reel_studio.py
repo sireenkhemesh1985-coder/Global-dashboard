@@ -296,7 +296,7 @@ def render_zeus_reel_mp4(
 
 def generate_creative_video_scenario(
     idea_notes: str,
-    audience: str = "Gen-Art Patient / Couple (B2C)",
+    audience: str = "IVF Clinic / Embryologist (B2B)",
     platform: str = "Instagram Reels (9:16)",
     creative_angle: str = "Loss Aversion ('Ne Kaybeder?') + Chris Voss",
     duration_sec: int = 30,
@@ -309,7 +309,7 @@ def generate_creative_video_scenario(
     Dopamine Retention pacing, and Copy-Editing (zero AI tells).
     Also outputs scene dicts directly ready for render_zeus_reel_mp4().
     """
-    idea = (idea_notes or "").strip() or "Gen-Art IVF tedavisinde zaman kaybetmeden doğru protokolü seçmek ve ZEUS ZPS 26 ile döllenme başarısını artırmak."
+    idea = (idea_notes or "").strip() or "ZEUS Bioscience IVF tedavisinde zaman kaybetmeden doğru protokolü seçmek ve ZEUS ZPS 26 ile döllenme başarısını artırmak."
     dur = max(15, min(90, int(duration_sec or 30)))
     is_tr = "Turkish" in language or "TR" in language
     is_b2b = "Clinic" in audience or "B2B" in audience or "Distributor" in audience
@@ -460,17 +460,17 @@ Generate exactly 5 scenes whose `sec` values sum close to {dur}."""
             ]
         else:
             hooks = [
-                f"Herkes ne kazanacağınızı anlatır. Peki Gen-Art'ta tedavi olmazsanız NE KAYBEDERSİNİZ?",
+                f"Herkes ne kazanacağınızı anlatır. Peki ZEUS Bioscience protokolüne geçmezsenız NE KAYBEDERSİNİZ?",
                 f"Zamanınız ve umudunuz standart bir denemeye bırakılmayacak kadar değerli: {short_topic}",
                 "Sorunun gerçek nedenini bilmeden bir tüp bebek denemesi daha yapmak size neye mal olur?",
             ]
-            cta_word = "GENART"
+            cta_word = "PROTOCOL"
             scenes = [
                 {
                     "timecode": f"00:00 - 00:{t1:02d}",
                     "stage": "1. Dopamin Kancası (0-3s Hook)",
                     "tag": "NE KAYBEDERSINIZ?",
-                    "headline": "Gen-Art Olmazsa Ne Kaybedersiniz?",
+                    "headline": "ZEUS Bioscience Olmazsa Ne Kaybedersiniz?",
                     "body": short_topic,
                     "metric": "0-3s HOOK",
                     "sec": s1,
@@ -507,16 +507,16 @@ Generate exactly 5 scenes whose `sec` values sum close to {dur}."""
                 },
                 {
                     "timecode": f"00:{t3:02d} - 00:{t4:02d}",
-                    "stage": "4. Gen-Art & ZEUS Bilimsel Güvence",
-                    "tag": "GEN-ART PROTOKOL",
+                    "stage": "4. ZEUS Bioscience Bilimsel Güvence",
+                    "tag": "ZEUS PROTOKOL",
                     "headline": "Sıfır Termal Hasar, Yüksek Kesinlik",
                     "body": "İleri embriyoloji, elektriksel AOA ve tam izlenebilir laboratuvar.",
                     "metric": "CE CLASS IIa",
                     "sec": s4,
-                    "visual_direction": "Gen-Art modern laboratuvarı + %82.3 2PN klinik başarı grafiği",
+                    "visual_direction": "ZEUS Bioscience modern laboratuvarı + %82.3 2PN klinik başarı grafiği",
                     "camera_zoom": "Aydınlık klinik çekimi -> %115 yumuşak zoom-out",
                     "music_sfx": "Sıcak, güven veren yükselen melodi",
-                    "spoken_line": "Gen-Art'ta uygulanan ileri embriyoloji ve sıfır termal hasarlı CE Class IIa aktivasyon protokolüyle şansınızı belirsizliğe bırakmıyoruz.",
+                    "spoken_line": "ZEUS Bioscience ile uygulanan ileri embriyoloji ve sıfır termal hasarlı CE Class IIa aktivasyon protokolüyle şansınızı belirsizliğe bırakmıyoruz.",
                 },
                 {
                     "timecode": f"00:{t4:02d} - 00:{dur:02d}",
@@ -524,7 +524,7 @@ Generate exactly 5 scenes whose `sec` values sum close to {dur}."""
                     "tag": "ON DEGERLENDIRME",
                     "headline": f"Yoruma '{cta_word}' Yazın",
                     "body": "Uzman ekibimizden ön değerlendirme ve bilgi alın.",
-                    "metric": "GEN-ART IVF",
+                    "metric": "ZEUS BIOSCIENCE",
                     "sec": s5,
                     "visual_direction": "Safe-Zone alt kartta net CTA + ilk kareye döngü (loop) bağlantısı",
                     "camera_zoom": "Sabit net odak",
@@ -537,7 +537,7 @@ Generate exactly 5 scenes whose `sec` values sum close to {dur}."""
             f"{hooks[0]}\n\n"
             f"Odak: {idea}\n\n"
             f"Detaylı protokol ve uzman değerlendirmesi için yoruma '{cta_word}' yazın.\n"
-            f"#GenArt #ZEUSBioscience #IVF #Embriyoloji #TupBebek #MedTech"
+            f"#ZEUSBioscience #IVF #Embriyoloji #TupBebek #MedTech"
         )
     else:
         hooks = [
@@ -545,7 +545,7 @@ Generate exactly 5 scenes whose `sec` values sum close to {dur}."""
             f"Stop repeating standard protocols that drain time and outcomes: {short_topic}",
             "How does one more unoptimized cycle affect your clinic's reputation and patient trust?",
         ]
-        cta_word = "PROTOCOL" if is_b2b else "GENART"
+        cta_word = "PROTOCOL" if is_b2b else "PROTOCOL"
         scenes = [
             {
                 "timecode": f"00:00 - 00:{t1:02d}",
@@ -591,7 +591,7 @@ Generate exactly 5 scenes whose `sec` values sum close to {dur}."""
                 "stage": "4. Clinical Proof & Authority",
                 "tag": "CE CLASS IIa",
                 "headline": "82.3% 2PN & Zero Thermal Damage",
-                "body": "Peer-reviewed ZEUS & Gen-Art precision backed by ISO 13485.",
+                "body": "Peer-reviewed ZEUS Bioscience precision backed by ISO 13485.",
                 "metric": "82.3% 2PN",
                 "sec": s4,
                 "visual_direction": "ZEUS ZPS 26 / lab footage + animated 82.3% counter + CE badge",
@@ -618,7 +618,7 @@ Generate exactly 5 scenes whose `sec` values sum close to {dur}."""
             f"{hooks[0]}\n\n"
             f"Core Idea: {idea}\n\n"
             f"Comment '{cta_word}' for the clinical protocol & ROI guide.\n"
-            f"#GenArt #ZEUSBioscience #IVF #Embryology #MedTech #Fertility"
+            f"#ZEUSBioscience #IVF #Embryology #MedTech #Fertility"
         )
 
     return {
