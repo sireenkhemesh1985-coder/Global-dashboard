@@ -10584,7 +10584,7 @@ def generate_zeus_expert_response(prompt_text, chat_history=None, page_context=N
     """
     prompt_norm = normalize_text_for_intent(prompt_text)
     prompt_low = str(prompt_text or "").lower()
-    api_key = get_gemini_api_key() or st.session_state.get("custom_gemini_api_key")
+    api_key = get_gemini_api_key()
     ctx = page_context or {}
     page_slug = ctx.get("page_slug", "global")
     nav_lbl = ctx.get("nav_selection", "ZEUS Global Market Intelligence")
@@ -10711,8 +10711,7 @@ Your Mission:
             f"- **Context:** `{sub_lbl or nav_lbl}`\n"
             f"- **Executive Note:** {prompt_text[:280]}\n\n"
             f"**Assessment & Next Step:** Your screenshot/visual has been attached to this recommendation thread and preserved for review. "
-            f"For automated pixel-level visual inspection (OCR, thumbnail contrast audit, UI/bio verification), ensure your **Gemini API Key** is active in the Bio-Intelligence Terminal; "
-            f"otherwise you can transfer this visual + comment directly to the **Strategic Decision Center**."
+            f"You can transfer this visual + comment directly to the **Strategic Decision Center**."
         )
     is_english = (
         any(w in prompt_norm for w in ["opinion", "recommend", "suggest", "should we", "what do you think", "decision", "this page", "strategy", "why ", "which "])
@@ -10750,9 +10749,7 @@ CE-Certified IVF Laboratory Systems for HCPs · Electrical AOA · Electronic Wit
 #### Why These Revisions Work
 * **Portfolio-Wide CE Attribution:** Leads with **`CE-Certified IVF Lab Systems / Medical Devices`** so certification accurately covers **ZPS 26 (AOA)**, **Mismatch Blocker**, and **BioPSafe** together.
 * **Mismatch Blocker Differentiator Included:** Highlights **`Zero-EMF / RFID-Free Electronic Witnessing`** (distinguishing ZEUS from legacy RFID witnessing systems) without using non-compliant *"Zero-Error"* guarantee language.
-* **TİTCK & EU MDR Aligned:** Focuses on verifiable technical & traceability functions for IVF laboratories and healthcare professionals.
-
-> **Tip:** For unlimited open-ended copywriting and multi-turn strategy discussions on any custom prompt, connect a free **Gemini API Key** in **`⚙ AI Engine (API Key)`** below."""
+* **TİTCK & EU MDR Aligned:** Focuses on verifiable technical & traceability functions for IVF laboratories and healthcare professionals."""
 
     # 0) REGULATORY, CLAIMS & MINISTRY OF HEALTH COMPLIANCE AUDITOR (Highest Priority)
     reg_compliance_keywords = [
@@ -11113,11 +11110,11 @@ def render_zeus_ai_chat_interface(key_suffix="", page_context=None, show_sdc_bri
             }
         ]
 
-    has_api_key = bool(get_gemini_api_key() or st.session_state.get("custom_gemini_api_key"))
+    has_api_key = bool(get_gemini_api_key())
     engine_badge = (
-        "🟢 LIVE AI: Gemini 3.5 Flash"
+        "🟢 ZEUS AI Engine · Live"
         if has_api_key
-        else "🟡 OFFLINE ANALYST · Add API Key below for Live LLM"
+        else "⚡ ZEUS MedTech Intelligence Core"
     )
     ctx_pill = nav_lbl + (f" · {country_lbl}" if country_lbl else "")
 
@@ -11313,7 +11310,7 @@ def render_zeus_ai_chat_interface(key_suffix="", page_context=None, show_sdc_bri
 
     # Bottom Actions Bar
     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
-    c_act1, c_act2, c_act3 = st.columns([1.2, 1.6, 1.2])
+    c_act1, c_act2 = st.columns([1, 1])
     with c_act1:
         if st.button("Reset Chat (This Page)", key=f"btn_reset_chat{key_suffix}", use_container_width=True):
             st.session_state[hist_key] = [
@@ -11344,27 +11341,6 @@ def render_zeus_ai_chat_interface(key_suffix="", page_context=None, show_sdc_bri
             key=f"btn_dl_chat{key_suffix}",
             use_container_width=True
         )
-    with c_act3:
-        with st.popover("⚙ AI Engine (API Key)"):
-            st.markdown("<b>Live Google Gemini 3.5 Flash Integration</b>", unsafe_allow_html=True)
-            st.caption("Paste a free Gemini API key (from aistudio.google.com/apikey) to unlock full multi-turn executive AI reasoning. Saved locally to .streamlit/secrets.toml (gitignored).")
-            user_key_input = st.text_input("GEMINI_API_KEY:", type="password", value=st.session_state.get("custom_gemini_api_key", ""), key=f"inp_key_{key_suffix}")
-            if st.button("Save & Connect", key=f"btn_save_key_{key_suffix}"):
-                if user_key_input.strip():
-                    clean_k = user_key_input.strip()
-                    st.session_state["custom_gemini_api_key"] = clean_k
-                    try:
-                        os.makedirs(".streamlit", exist_ok=True)
-                        with open(os.path.join(".streamlit", "secrets.toml"), "w", encoding="utf-8") as sf:
-                            sf.write(f'GEMINI_API_KEY = "{clean_k}"\n')
-                    except Exception:
-                        pass
-                    st.success("Live Gemini 3.5 AI connected & saved!")
-                    st.rerun()
-                else:
-                    st.session_state.pop("custom_gemini_api_key", None)
-                    st.info("API key cleared; offline analyst mode active.")
-                    st.rerun()
 
 # ZEUS EXECUTIVE MEMO GENERATOR (COGNITIVE CORE FALLBACK & AUGMENTATION)
 # ------------------------------------------------------------------------------
