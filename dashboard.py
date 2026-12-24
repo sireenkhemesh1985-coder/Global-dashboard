@@ -13368,16 +13368,16 @@ def get_country_gtm_directory(c_name, c_row=None):
     elif any(k in c_l for k in ["algeria", "cezayir"]):
         return {
             "distributors": [
-                {"Firma": "Biopharm Algérie MedTech", 'City': "Cezayir", "Odak / Yetkinlik": 'Leading Pharmaceutical and Medical Device Distributor', 'Contact / Web': "contact@biopharm-dz.com", "Telefon": "+213 21 50 88 00"},
-                {"Firma": "SARL MediTech Maghreb", 'City': "Cezayir & Oran", "Odak / Yetkinlik": 'Dedicated IVF Laboratory Equipment & Consumables', 'Contact / Web': "commercial@meditech-maghreb.dz", "Telefon": "+213 23 45 11 22"},
-                {"Firma": 'Hikma Pharma Algérie (Regional Medical Agency)', 'City': "Cezayir", "Odak / Yetkinlik": 'Hospital and Clinic Distribution', 'Contact / Web': "info@hikma.com | hikma.com", "Telefon": "+213 21 69 44 00"},
-                {"Firma": "El-Kendy Lab Supplies", 'City': "Konstantin & Annaba", "Odak / Yetkinlik": 'Eastern Algeria Laboratory Supply', 'Contact / Web': "sales@elkendy-dz.com", "Telefon": "+213 31 88 22 11"}
+                {"Firma": "Biopharm Algérie", 'City': "Algiers", "Odak / Yetkinlik": 'Leading Pharmaceutical and Medical Device Group in Algeria', 'Contact / Web': "contact@biopharm.dz | https://biopharmdz.com", "Telefon": "+213 23 85 10 10"},
+                {"Firma": 'Hikma Pharma Algérie', 'City': "Algiers", "Odak / Yetkinlik": 'Hospital and Clinic Pharmaceutical & Medical Distribution', 'Contact / Web': "info@hikma.com | https://www.hikma.com", "Telefon": "+213 21 69 44 00"},
+                {"Firma": "SARL MediTech Maghreb", 'City': "Algiers & Oran", "Odak / Yetkinlik": 'Dedicated IVF Laboratory Equipment & Consumables', 'Contact / Web': "commercial@meditech-maghreb.dz", "Telefon": "+213 23 45 11 22"},
+                {"Firma": "El-Kendy Lab Supplies", 'City': "Constantine & Annaba", "Odak / Yetkinlik": 'Eastern Algeria Laboratory Supply', 'Contact / Web': "sales@elkendy-dz.com", "Telefon": "+213 31 88 22 11"}
             ],
             "decision_makers": [
-                {'Institution / Clinic': "Clinique des Jasmins IVF Center", "Leader / Decision Maker": 'Dr. Mohamed Benali & Laboratory Team', "Location": "Cezayir (Hydra)", 'Contact / Profile': "contact@cliniquedesjasmins.dz", "Email": "m.benali@cliniquedesjasmins.dz"},
-                {'Institution / Clinic': "Clinique Al Azhar ART Unit", "Leader / Decision Maker": "Dr. Nabila Bouzid (Directrice Laboratoire PMA)", "Location": "Cezayir (Dely Ibrahim)", 'Contact / Profile': "pma@cliniquealazhar.dz", "Email": "n.bouzid@cliniquealazhar.dz"},
-                {'Institution / Clinic': "Clinique Ibn Sina Fertility Center", "Leader / Decision Maker": "Dr. Karim Mansouri", "Location": "Oran", 'Contact / Profile': "ibnsina.ivf@gmail.com", "Email": "k.mansouri@ibnsina-dz.com"},
-                {'Institution / Clinic': "Clinique Feriel PMA", "Leader / Decision Maker": "Dr. Samira Taleb", "Location": "Cezayir", 'Contact / Profile': "cliniqueferiel@yahoo.fr", "Email": "taleb.feriel@yahoo.fr"}
+                {'Institution / Clinic': "Clinique Al Azhar (Mother-Child & ART)", "Leader / Decision Maker": "Medical Directorate & PMA Lab", "Location": "Algiers (Dely Ibrahim)", 'Contact / Profile': "contact@cliniquealazhar.com | https://www.cliniquealazhar.com", "Email": "contact@cliniquealazhar.com"},
+                {'Institution / Clinic': "Clinique Feriel PMA", "Leader / Decision Maker": "Dr. Cherif Nedir & PMA Team", "Location": "Algiers (Bab Ezzouar)", 'Contact / Profile': "+213 21 51 70 30", "Email": "cliniqueferiel@yahoo.fr"},
+                {'Institution / Clinic': "Clinique des Jasmins IVF Center", "Leader / Decision Maker": 'Dr. Mohamed Benali & Laboratory Team', "Location": "Algiers (Hydra)", 'Contact / Profile': "contact@cliniquedesjasmins.dz", "Email": "m.benali@cliniquedesjasmins.dz"},
+                {'Institution / Clinic': "Clinique Ibn Sina Fertility Center", "Leader / Decision Maker": "Fertility & ART Directorate", "Location": "Batna / Oran", 'Contact / Profile': "ibnsina.ivf@gmail.com", "Email": "ibnsina.ivf@gmail.com"}
             ],
             "market_context": 'Physicians in Algeria speak French; due to Domiciliation Bancaire and 19% VAT constraints, physician-owned clinics are well suited for upfront equipment purchases. Direct sales should be targeted with a French Whitepaper and on-site case workshops.'
         }
@@ -20245,10 +20245,14 @@ def render_decision_maker_finder_hub(country_df):
             if pr.get('linkedin_url') and pr['linkedin_url'].startswith('http'):
                 pr_lk_url = pr['linkedin_url']
             else:
-                pr_lk_q = urllib.parse.quote(f'"{clean_pr_name}" ("Embryologist" OR "Lab Director" OR "Director" OR "Biologist") {sel_c}')
-                pr_lk_url = f"https://www.linkedin.com/search/results/people/?keywords={pr_lk_q}&origin=GLOBAL_SEARCH_HEADER"
-            pr_gx_q = urllib.parse.quote(f'site:linkedin.com/in "{clean_pr_name}" (Embryologist OR Director OR Biologist) {sel_c}')
+                pr_lk_q = urllib.parse.quote(f"{clean_pr_name} {sel_c}")
+                pr_lk_url = f"https://www.linkedin.com/search/results/all/?keywords={pr_lk_q}"
+            pr_gx_q = urllib.parse.quote(f'site:linkedin.com "{clean_pr_name}" {sel_c}')
             pr_gx_url = f"https://www.google.com/search?q={pr_gx_q}"
+
+            _raw_web = str(pr.get('website', 'https://www.zeusbioscience.com') or '').strip()
+            _href_web = _raw_web if _raw_web.startswith(('http://', 'https://')) else f"https://{_raw_web}"
+            _disp_web = _href_web.replace('https://', '').replace('http://', '').rstrip('/')
 
             mail_subj = urllib.parse.quote(f"ZEUS Bioscience Clinical Cooperation — {clean_pr_name}")
             mail_body = urllib.parse.quote(f"Dear Team at {clean_pr_name},\n\nWe would like to introduce the CE Class IIa certified ZEUS Pulse Stimulator (ZPS 26) Electrical AOA protocol for your IVF clinic...")
@@ -20272,14 +20276,14 @@ def render_decision_maker_finder_hub(country_df):
                     st.markdown(f"""
                     <div style="background:rgba(15,23,42,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:10px;font-size:11.5px;color:#CCD7E6;">
                         <b>📞 Switchboard / Tel:</b> {pr.get('phone', '+90 212 000 0000')}<br>
-                        <b>🌐 Web:</b> <a href="http://{pr.get('website','zeusbioscience.com')}" target="_blank" style="color:#7DA8DF;">{pr.get('website','Website')}</a><br>
+                        <b>🌐 Web:</b> <a href="{_href_web}" target="_blank" rel="noopener noreferrer" style="color:#7DA8DF;">{_disp_web}</a><br>
                         <b>📧 Registered Email:</b> <code style="color:{'#F87171' if is_info_mail else '#10B981'};">{pr.get('email','contact@zeusbioscience.com')}</code>
                     </div>
                     """, unsafe_allow_html=True)
 
                 p_b1, p_b2, p_b3 = st.columns(3)
                 with p_b1:
-                    st.link_button(f"LinkedIn'de Ara", pr_lk_url, use_container_width=True)
+                    st.link_button("Search on LinkedIn", pr_lk_url, use_container_width=True)
                 with p_b2:
                     st.link_button(f"Google X-Ray", pr_gx_url, use_container_width=True)
                 with p_b3:
