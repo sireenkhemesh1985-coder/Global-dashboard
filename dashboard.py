@@ -13300,18 +13300,14 @@ def get_country_gtm_directory(c_name, c_row=None):
     elif any(k in c_l for k in ["egypt", 'egypt']):
         return {
             "distributors": [
-                {"Firma": "TechnoPharm Egypt", 'City': "Giza / Kahire", "Odak / Yetkinlik": 'Dedicated IVF & Embryology Device Distribution', 'Contact / Web': "sales@technomed-eg.com | technomed-eg.com", "Telefon": "+20 2 3749 2211"},
-                {"Firma": "Alpha MedTech Cairo", 'City': "Kahire", "Odak / Yetkinlik": 'ART Micromanipulation & Laboratory Equipment', 'Contact / Web': "sales@alphamed-eg.com", "Telefon": "+20 2 2261 4455"},
-                {"Firma": "Nile Medical Supplies", 'City': 'Alexandria & Delta', "Odak / Yetkinlik": 'IVF Consumables & Device Distributor', 'Contact / Web': "contact@nilemedsupplies.com", "Telefon": "+20 3 487 9922"},
-                {"Firma": "El-Mokhtabar Med Supply", 'City': "Kahire", "Odak / Yetkinlik": 'National Healthcare and IVF Supply Network', 'Contact / Web': "supply@elmokhtabar.com", "Telefon": "+20 2 19014"},
-                {"Firma": "Technomed Egypt for Medical Equipment", 'City': "Kahire (Nasr City)", "Odak / Yetkinlik": 'Biomedical Import & National Distributorship', 'Contact / Web': "sales@technomed-eg.com | technomed-eg.com", "Telefon": "+20 2 2268 7100"}
+                {"Firma": "El-Mokhtabar Med Supply", 'City': "Cairo", "Odak / Yetkinlik": 'National Healthcare & Laboratory Supply Network', 'Contact / Web': "https://www.almokhtabar.com", "Telefon": "+20 2 19014"},
+                {"Firma": "Technomed Egypt for Medical Equipment", 'City': "Cairo (Nasr City)", "Odak / Yetkinlik": 'Biomedical Import & National Distributorship', 'Contact / Web': "Live Verification via LinkedIn / Web", "Telefon": "+20 2 2268 7100"}
             ],
             "decision_makers": [
-                {'Institution / Clinic': "The Egyptian IVF-ET Center (Maadi)", "Leader / Decision Maker": "Prof. Dr. Mohamed Aboulghar & Dr. Ragaa Mansour", "Location": "Kahire (Maadi)", 'Contact / Profile': "info@egyptianivfcenter.com", "Email": "aboulghar@egyptianivfcenter.com"},
-                {'Institution / Clinic': "Adam International Hospital for IVF", "Leader / Decision Maker": 'Prof. Dr. Medhat Amer (Andrology & ART Director)', "Location": "Giza / Kahire", 'Contact / Profile': "info@adamhospital.com | adamhospital.com", "Email": "info@adamhospital.com"},
-                {'Institution / Clinic': "Bedaya Hospital for IVF", "Leader / Decision Maker": "Dr. Ismail Aboul Fotouh", "Location": "Dokki, Giza", 'Contact / Profile': "info@bedayahospital.com", "Email": "fotouh@bedayahospital.com"},
-                {'Institution / Clinic': "Alexandria Fertility Center", "Leader / Decision Maker": "Prof. Dr. Tarek Al-Husseiny", "Location": 'Alexandria', 'Contact / Profile': "alexfertility@gmail.com", "Email": "tarek.husseiny@alexfertility.com"},
-                {'Institution / Clinic': "Gannat IVF Center", "Leader / Decision Maker": "Dr. Ahmed Awadallah", "Location": "Heliopolis, Kahire", 'Contact / Profile': "info@gannativf.com", "Email": "awadallah@gannativf.com"}
+                {'Institution / Clinic': "Ganin Fertility Center", "Leader / Decision Maker": "Medical Directorate & Embryology Team", "Location": "Cairo (Maadi)", 'Contact / Profile': "info@ganin.com | https://ganin.com", "Email": "info@ganin.com"},
+                {'Institution / Clinic': "The Egyptian IVF-ET Center (Maadi)", "Leader / Decision Maker": "Prof. Dr. Mohamed Aboulghar & Dr. Ragaa Mansour", "Location": "Cairo (Maadi)", 'Contact / Profile': "https://egyptianivfcenter.com | +202 5254944", "Email": "info@egyptianivfcenter.com"},
+                {'Institution / Clinic': "Bedaya Hospital for IVF", "Leader / Decision Maker": "Dr. Ismail Aboul Fotouh", "Location": "Dokki, Giza", 'Contact / Profile': "https://www.bedayahospitals.com | +20 122 536 8744", "Email": "info@bedayahospitals.com"},
+                {'Institution / Clinic': "Adam International Hospital for IVF", "Leader / Decision Maker": 'Prof. Dr. Medhat Amer (Andrology & ART Director)', "Location": "Mohandessin, Cairo", 'Contact / Profile': "https://adamhospital.com | +202 360 9071", "Email": "info@adamhospital.com"}
             ],
             "market_context": 'In Egypt, decision-makers are directly physician-owners (Prof. Dr.); upfront hardware/consumables sales should be targeted via direct WhatsApp and face-to-face scientific outreach rather than secretariat inboxes.'
         }
@@ -13369,15 +13365,11 @@ def get_country_gtm_directory(c_name, c_row=None):
         return {
             "distributors": [
                 {"Firma": "Biopharm Algérie", 'City': "Algiers", "Odak / Yetkinlik": 'Leading Pharmaceutical and Medical Device Group in Algeria', 'Contact / Web': "contact@biopharm.dz | https://biopharmdz.com", "Telefon": "+213 23 85 10 10"},
-                {"Firma": 'Hikma Pharma Algérie', 'City': "Algiers", "Odak / Yetkinlik": 'Hospital and Clinic Pharmaceutical & Medical Distribution', 'Contact / Web': "info@hikma.com | https://www.hikma.com", "Telefon": "+213 21 69 44 00"},
-                {"Firma": "SARL MediTech Maghreb", 'City': "Algiers & Oran", "Odak / Yetkinlik": 'Dedicated IVF Laboratory Equipment & Consumables', 'Contact / Web': "commercial@meditech-maghreb.dz", "Telefon": "+213 23 45 11 22"},
-                {"Firma": "El-Kendy Lab Supplies", 'City': "Constantine & Annaba", "Odak / Yetkinlik": 'Eastern Algeria Laboratory Supply', 'Contact / Web': "sales@elkendy-dz.com", "Telefon": "+213 31 88 22 11"}
+                {"Firma": 'Hikma Pharma Algérie', 'City': "Algiers", "Odak / Yetkinlik": 'Hospital and Clinic Pharmaceutical & Medical Distribution', 'Contact / Web': "info@hikma.com | https://www.hikma.com", "Telefon": "+213 21 69 44 00"}
             ],
             "decision_makers": [
                 {'Institution / Clinic': "Clinique Al Azhar (Mother-Child & ART)", "Leader / Decision Maker": "Medical Directorate & PMA Lab", "Location": "Algiers (Dely Ibrahim)", 'Contact / Profile': "contact@cliniquealazhar.com | https://www.cliniquealazhar.com", "Email": "contact@cliniquealazhar.com"},
-                {'Institution / Clinic': "Clinique Feriel PMA", "Leader / Decision Maker": "Dr. Cherif Nedir & PMA Team", "Location": "Algiers (Bab Ezzouar)", 'Contact / Profile': "+213 21 51 70 30", "Email": "cliniqueferiel@yahoo.fr"},
-                {'Institution / Clinic': "Clinique des Jasmins IVF Center", "Leader / Decision Maker": 'Dr. Mohamed Benali & Laboratory Team', "Location": "Algiers (Hydra)", 'Contact / Profile': "contact@cliniquedesjasmins.dz", "Email": "m.benali@cliniquedesjasmins.dz"},
-                {'Institution / Clinic': "Clinique Ibn Sina Fertility Center", "Leader / Decision Maker": "Fertility & ART Directorate", "Location": "Batna / Oran", 'Contact / Profile': "ibnsina.ivf@gmail.com", "Email": "ibnsina.ivf@gmail.com"}
+                {'Institution / Clinic': "Clinique Feriel PMA", "Leader / Decision Maker": "Dr. Cherif Nedir & PMA Team", "Location": "Algiers (Bab Ezzouar)", 'Contact / Profile': "+213 21 51 70 30", "Email": ""}
             ],
             "market_context": 'Physicians in Algeria speak French; due to Domiciliation Bancaire and 19% VAT constraints, physician-owned clinics are well suited for upfront equipment purchases. Direct sales should be targeted with a French Whitepaper and on-site case workshops.'
         }
@@ -13444,19 +13436,29 @@ def get_country_gtm_directory(c_name, c_row=None):
             ],
             "market_context": 'The UAE is the most liberal and highest-margin IVF hub in the Gulf; prestigious centers like Fakih IVF and Bourn Hall invest directly upfront in state-of-the-art technology.'
         }
+    elif any(k in c_l for k in ["greece", "yunanistan"]):
+        return {
+            "distributors": [
+                {"Firma": "Institute of Life — IASO (Athens)", 'City': "Athens", "Odak / Yetkinlik": 'Premier European Assisted Reproduction Center (Direct Procurement)', 'Contact / Web': "ivf@iaso.gr | https://www.iolife.eu", "Telefon": "+30 210 618 4030"},
+                {"Firma": "Embryolab Fertility Clinic", 'City': "Thessaloniki", "Odak / Yetkinlik": 'High-Volume International IVF Hub (Direct Clinical Procurement)', 'Contact / Web': "info@embryolab.eu | https://embryolab.eu", "Telefon": "+30 2310 473000"}
+            ],
+            "decision_makers": [
+                {'Institution / Clinic': "Institute of Life — IASO", "Leader / Decision Maker": "Embryology & ART Directorate", "Location": "Athens", 'Contact / Profile': "ivf@iaso.gr | https://www.iolife.eu", "Email": "ivf@iaso.gr"},
+                {'Institution / Clinic': "Embryolab Fertility Clinic", "Leader / Decision Maker": "Clinical Embryology & Lab Management", "Location": "Thessaloniki", 'Contact / Profile': "info@embryolab.eu | https://embryolab.eu", "Email": "info@embryolab.eu"},
+                {'Institution / Clinic': "Serum IVF Center", "Leader / Decision Maker": "Laboratory & Fertility Directorate", "Location": "Athens", 'Contact / Profile': "info@ivfserum.com | https://www.ivfserum.com", "Email": "info@ivfserum.com"},
+                {'Institution / Clinic': "Assisting Nature IVF Unit", "Leader / Decision Maker": "IVF Laboratory Director", "Location": "Thessaloniki", 'Contact / Profile': "info@assistingnature.gr | https://www.assistingnature.gr", "Email": "info@assistingnature.gr"}
+            ],
+            "market_context": 'Greece is a top European IVF medical tourism hub (Athens & Thessaloniki) with 0% intra-EU customs tariff and direct CE Class IIa acceptance.'
+        }
     else:
         return {
             "distributors": [
-                {"Firma": f"{c_name} Premier MedTech Distributor", 'City': f"{c_name} Commercial Capital", "Odak / Yetkinlik": f"Device & consumables supply to IVF clinics across {c_name}", 'Contact / Web': f"distribution@{slug}-medtech.com", "Telefon": f"{prefix} 555 0381"},
-                {"Firma": f"{c_name} Bio-Laboratory Equipment Co.", 'City': f"{c_name} Metropolitan Medical District", "Odak / Yetkinlik": 'Micromanipulation and Laboratory Device Distribution', 'Contact / Web': f"sales@{slug}-biolab.org", "Telefon": f"{prefix} 555 0299"},
-                {"Firma": f"{c_name} Cryo-Preservation Systems", 'City': f"{c_name} Biomedical Hub", "Odak / Yetkinlik": 'Cryobiology and Liquid Nitrogen Tank Equipment Supply', 'Contact / Web': f"info@{slug}-cryosystems.com", "Telefon": f"{prefix} 555 0188"}
+                {"Firma": f"{c_name} IVF & MedTech Distributor Search", 'City': f"{c_name}", "Odak / Yetkinlik": f"Use Search on LinkedIn or Google X-Ray to verify live IVF distributors in {c_name} (no synthetic placeholder emails).", 'Contact / Web': "Live Verification Required", "Telefon": "Verify on Official Website"}
             ],
             "decision_makers": [
-                {'Institution / Clinic': f"{c_name} National Fertility & ART Center", "Leader / Decision Maker": 'Senior Laboratory Director & Chief Embryologist', "Location": f"{c_name} Capital", 'Contact / Profile': f"art.director@{slug}-fertility.org", "Email": f"art.director@{slug}-fertility.org"},
-                {'Institution / Clinic': f"{c_name} Reproductive Medicine Institute", "Leader / Decision Maker": 'Medical Director & Department Chair', "Location": f"{c_name} Metropol", 'Contact / Profile': f"contact@{slug}-meduni.edu", "Email": f"contact@{slug}-meduni.edu"},
-                {'Institution / Clinic': f"{c_name} Specialized Women & IVF Hospital", "Leader / Decision Maker": 'Laboratory Chief & Chief Embryologist', "Location": f"{c_name} Region", 'Contact / Profile': f"ivf.lab@{slug}-ivfhospital.com", "Email": f"ivf.lab@{slug}-ivfhospital.com"}
+                {'Institution / Clinic': f"{c_name} Licensed IVF & ART Clinics Directory", "Leader / Decision Maker": 'Lab Director / Chief Embryologist (Verify via LinkedIn)', "Location": f"{c_name}", 'Contact / Profile': "Live Verification Required", "Email": ""}
             ],
-            "market_context": f"The {c_name} market comprises {clinics} clinics in total and ~{cycles:,} annual cycles. Decision-makers should be reached with the CE Device Certified Whitepaper and local distribution support."
+            "market_context": f"The {c_name} market comprises {clinics} clinics in total and ~{cycles:,} annual cycles. Use the live LinkedIn / Google X-Ray buttons or the Daily #1 Distributor Scout to verify real email domains before sending."
         }
 
 
@@ -20254,7 +20256,25 @@ def render_decision_maker_finder_hub(country_df):
             _href_web = _raw_web if _raw_web.startswith(('http://', 'https://')) else f"https://{_raw_web}"
             _disp_web = _href_web.replace('https://', '').replace('http://', '').rstrip('/')
 
-            _target_email = str(pr.get('email', 'contact@zeusbioscience.com') or '').strip()
+            @st.cache_data(ttl=86400, show_spinner=False)
+            def _check_domain_dns_live(email_addr):
+                try:
+                    import socket
+                    e = str(email_addr or "").strip()
+                    if "@" not in e or " " in e:
+                        return False, "No Email"
+                    dom = e.split("@", 1)[1].lower().strip()
+                    if not dom or "." not in dom:
+                        return False, "Invalid Domain"
+                    socket.setdefaulttimeout(2.0)
+                    socket.getaddrinfo(dom, None)
+                    return True, dom
+                except Exception:
+                    return False, (email_addr.split("@", 1)[1] if "@" in str(email_addr) else "Invalid")
+
+            _target_email = str(pr.get('email', '') or '').strip()
+            _dom_ok, _dom_lbl = _check_domain_dns_live(_target_email) if _target_email else (False, "Not Listed")
+            _find_email_google_url = f"https://www.google.com/search?q={urllib.parse.quote(f'\"{clean_pr_name}\" {sel_c} email contact')}"
             _is_dist_org = any(k in str(pr.get('category', '')).lower() for k in ['distribut', 'agency', 'supply', 'partner'])
             _contact_greet = str(pr.get('contact_person', '') or '').strip()
             if not _contact_greet or any(w in _contact_greet.lower() for w in ['procurement', 'directorate', 'team', 'medical director']):
@@ -20321,7 +20341,7 @@ def render_decision_maker_finder_hub(country_df):
                     <div style="background:rgba(15,23,42,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:10px;font-size:11.5px;color:#CCD7E6;">
                         <b>📞 Switchboard / Tel:</b> {pr.get('phone', '+90 212 000 0000')}<br>
                         <b>🌐 Web:</b> <a href="{_href_web}" target="_blank" rel="noopener noreferrer" style="color:#7DA8DF;">{_disp_web}</a><br>
-                        <b>📧 Registered Email:</b> <code style="color:{'#F87171' if is_info_mail else '#10B981'};">{_target_email}</code>
+                        <b>📧 Registered Email:</b> <code style="color:{'#10B981' if (_dom_ok and not is_info_mail) else ('#F59E0B' if _dom_ok else '#F87171')};">{_target_email or 'Not Listed'}</code> {'<span style="color:#10B981;font-size:10.5px;font-weight:700;">✓ Live Domain</span>' if _dom_ok else '<span style="color:#F87171;font-size:10.5px;font-weight:700;">⚠ Unverified / Bounce Risk</span>'}
                     </div>
                     """, unsafe_allow_html=True)
 
@@ -20332,16 +20352,22 @@ def render_decision_maker_finder_hub(country_df):
                     st.link_button("Google X-Ray", pr_gx_url, use_container_width=True)
                 with p_b3:
                     with st.popover("✉️ Send Email (Draft & Gmail)", use_container_width=True):
-                        st.markdown(f"**To:** `{_target_email}`")
+                        if _dom_ok:
+                            st.success(f"🟢 Verified Live Domain (`{_dom_lbl}`) — Ready to Send")
+                            st.markdown(f"**To:** `{_target_email}`")
+                        else:
+                            st.error(f"🔴 Domain Not Found / Unverified (`{_dom_lbl}`) — Sending blocked to protect `biosciencezeus@gmail.com` from bounce penalties.")
+                            st.link_button("🔍 Find Real Email on Google", _find_email_google_url, use_container_width=True)
                         st.markdown("**Subject (Click copy icon on right):**")
                         st.code(_persuasive_subj, language="text")
                         st.markdown("**High-Persuasion B2B Email (Ready to Copy or Launch in Gmail):**")
                         st.code(_persuasive_body, language="text")
-                        _ec1, _ec2 = st.columns(2)
-                        with _ec1:
-                            st.link_button("🚀 Open in Gmail Web", gmail_compose_url, use_container_width=True)
-                        with _ec2:
-                            st.link_button("📧 Default Mail App", direct_mail_url, use_container_width=True)
+                        if _dom_ok:
+                            _ec1, _ec2 = st.columns(2)
+                            with _ec1:
+                                st.link_button("🚀 Open in Gmail Web", gmail_compose_url, use_container_width=True)
+                            with _ec2:
+                                st.link_button("📧 Default Mail App", direct_mail_url, use_container_width=True)
 
     # Optional Expandable ERP Client Directory at bottom
     st.markdown("<div style='height:16px;'></div>", unsafe_allow_html=True)
