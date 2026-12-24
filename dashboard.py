@@ -20254,11 +20254,55 @@ def render_decision_maker_finder_hub(country_df):
             _href_web = _raw_web if _raw_web.startswith(('http://', 'https://')) else f"https://{_raw_web}"
             _disp_web = _href_web.replace('https://', '').replace('http://', '').rstrip('/')
 
-            mail_subj = urllib.parse.quote(f"ZEUS Bioscience Clinical Cooperation — {clean_pr_name}")
-            mail_body = urllib.parse.quote(f"Dear Team at {clean_pr_name},\n\nWe would like to introduce the CE Class IIa certified ZEUS Pulse Stimulator (ZPS 26) Electrical AOA protocol for your IVF clinic...")
-            direct_mail_url = f"mailto:{pr.get('email','contact@zeusbioscience.com')}?subject={mail_subj}&body={mail_body}"
+            _target_email = str(pr.get('email', 'contact@zeusbioscience.com') or '').strip()
+            _is_dist_org = any(k in str(pr.get('category', '')).lower() for k in ['distribut', 'agency', 'supply', 'partner'])
+            _contact_greet = str(pr.get('contact_person', '') or '').strip()
+            if not _contact_greet or any(w in _contact_greet.lower() for w in ['procurement', 'directorate', 'team', 'medical director']):
+                _greet_line = f"Dear {clean_pr_name} Leadership Team,"
+            else:
+                _greet_line = f"Dear {_contact_greet},"
 
-            is_info_mail = pr.get('email', '').strip().lower().startswith('info@')
+            if _is_dist_org:
+                _persuasive_subj = f"CE Class IIa IVF Lab Hardware & Recurring Consumables Partnership — {sel_c}"
+                _persuasive_body = (
+                    f"{_greet_line}\n\n"
+                    f"Following {clean_pr_name}'s established medical and laboratory distribution footprint in {sel_c}, "
+                    f"I am reaching out regarding an exclusive regional partnership for ZEUS Bioscience's CE-Certified IVF laboratory ecosystem.\n\n"
+                    f"IVF clinics across {sel_c} face growing demand for standardized oocyte activation and sample traceability without the high OPEX of legacy RFID systems. "
+                    f"Our portfolio gives distributors both immediate capital placement and predictable recurring revenue:\n"
+                    f"- ZEUS Pulse Stimulator (ZPS 26, CE Class IIa): Electrical Oocyte Activation (AOA) system designed as a chemical-free alternative to calcium ionophores, paired with high-turnover 4-Pool Single Dishes (20 oocytes/dish) and 1-year shelf-life lyophilized solution.\n"
+                    f"- ZEUS Mismatch Blocker & BioPSafe: Zero-EMF electronic witnessing and PGT biopsy PCR-tube traceability workstations.\n\n"
+                    f"We support our regional partners with protected territory pricing, 40%+ recurring consumable margins, complimentary starter kits, and direct clinical application training.\n\n"
+                    f"Would you like me to share our 2-page CE Class IIa technical dossier and {sel_c} distributor margin sheet this week?\n\n"
+                    f"Best regards,\n"
+                    f"Sireen Khemesh\n"
+                    f"Global Market Intelligence Lead | ZEUS Bioscience\n"
+                    f"biosciencezeus@gmail.com | www.zeusbioscience.com"
+                )
+            else:
+                _persuasive_subj = f"CE Class IIa Electrical Oocyte Activation (AOA) Clinical Protocol — {clean_pr_name}"
+                _persuasive_body = (
+                    f"{_greet_line}\n\n"
+                    f"We closely follow the embryology and ART work led by {clean_pr_name} in {sel_c}.\n\n"
+                    f"For total fertilization failure (TFF) and severe male-factor ICSI cases, many laboratories still rely on chemical calcium ionophores with batch-stability limitations. "
+                    f"ZEUS Bioscience manufactures the CE Class IIa ZEUS Pulse Stimulator (ZPS 26), a standardized electrical oocyte activation (AOA) system engineered specifically for human IVF laboratories.\n\n"
+                    f"Key clinical workflow advantages:\n"
+                    f"- Controlled electrical micro-pulse protocol without chemical ionophore exposure\n"
+                    f"- Single-use 4-Pool Activation Dish (up to 20 oocytes per dish) + 1-year shelf-life lyophilized solution\n"
+                    f"- Optional integration with ZEUS Mismatch Blocker (Zero-EMF witnessing) and BioPSafe (PGT biopsy & PCR tube traceability)\n\n"
+                    f"May I send over our 2-page clinical protocol and peer-reviewed AOA publication summary for your embryology team to review?\n\n"
+                    f"Best regards,\n"
+                    f"Sireen Khemesh\n"
+                    f"Global Market Intelligence Lead | ZEUS Bioscience\n"
+                    f"biosciencezeus@gmail.com | www.zeusbioscience.com"
+                )
+
+            mail_subj = urllib.parse.quote(_persuasive_subj)
+            mail_body = urllib.parse.quote(_persuasive_body)
+            direct_mail_url = f"mailto:{_target_email}?subject={mail_subj}&body={mail_body}"
+            gmail_compose_url = f"https://mail.google.com/mail/?view=cm&fs=1&to={urllib.parse.quote(_target_email)}&su={mail_subj}&body={mail_body}"
+
+            is_info_mail = _target_email.lower().startswith('info@')
 
             with st.expander(f"{pr['name']} — {pr.get('city', sel_c)} [{pr.get('category', 'IVF Center')}]", expanded=(idx_p < 2)):
                 pc1, pc2 = st.columns([1.6, 1.4])
@@ -20277,7 +20321,7 @@ def render_decision_maker_finder_hub(country_df):
                     <div style="background:rgba(15,23,42,0.6);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:10px;font-size:11.5px;color:#CCD7E6;">
                         <b>📞 Switchboard / Tel:</b> {pr.get('phone', '+90 212 000 0000')}<br>
                         <b>🌐 Web:</b> <a href="{_href_web}" target="_blank" rel="noopener noreferrer" style="color:#7DA8DF;">{_disp_web}</a><br>
-                        <b>📧 Registered Email:</b> <code style="color:{'#F87171' if is_info_mail else '#10B981'};">{pr.get('email','contact@zeusbioscience.com')}</code>
+                        <b>📧 Registered Email:</b> <code style="color:{'#F87171' if is_info_mail else '#10B981'};">{_target_email}</code>
                     </div>
                     """, unsafe_allow_html=True)
 
@@ -20285,9 +20329,19 @@ def render_decision_maker_finder_hub(country_df):
                 with p_b1:
                     st.link_button("Search on LinkedIn", pr_lk_url, use_container_width=True)
                 with p_b2:
-                    st.link_button(f"Google X-Ray", pr_gx_url, use_container_width=True)
+                    st.link_button("Google X-Ray", pr_gx_url, use_container_width=True)
                 with p_b3:
-                    st.link_button(f"Send Email", direct_mail_url, use_container_width=True)
+                    with st.popover("✉️ Send Email (Draft & Gmail)", use_container_width=True):
+                        st.markdown(f"**To:** `{_target_email}`")
+                        st.markdown("**Subject (Click copy icon on right):**")
+                        st.code(_persuasive_subj, language="text")
+                        st.markdown("**High-Persuasion B2B Email (Ready to Copy or Launch in Gmail):**")
+                        st.code(_persuasive_body, language="text")
+                        _ec1, _ec2 = st.columns(2)
+                        with _ec1:
+                            st.link_button("🚀 Open in Gmail Web", gmail_compose_url, use_container_width=True)
+                        with _ec2:
+                            st.link_button("📧 Default Mail App", direct_mail_url, use_container_width=True)
 
     # Optional Expandable ERP Client Directory at bottom
     st.markdown("<div style='height:16px;'></div>", unsafe_allow_html=True)
