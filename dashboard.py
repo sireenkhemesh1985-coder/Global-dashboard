@@ -685,12 +685,16 @@ st.markdown("""
         border-color: var(--zg-accent) !important;
     }
 
-    .stTabs [data-baseweb="tab-list"] {
+    .stTabs [data-baseweb="tab-list"],
+    [data-testid="stTabs"] [data-baseweb="tab-list"],
+    div[role="tablist"] {
         display: flex !important;
         flex-wrap: wrap !important;
         align-items: stretch !important;
         gap: 6px !important;
         height: auto !important;
+        min-height: 44px !important;
+        max-height: none !important;
         overflow: visible !important;
         background: var(--zg-sidebar) !important;
         padding: 6px !important;
@@ -698,27 +702,39 @@ st.markdown("""
         border: 1px solid var(--zg-border) !important;
         box-shadow: none !important;
     }
-    .stTabs [data-baseweb="tab"] {
+    .stTabs [data-baseweb="tab"],
+    [data-testid="stTabs"] [data-baseweb="tab"],
+    button[role="tab"] {
         flex: 0 0 auto !important;
+        display: inline-flex !important;
+        align-items: center !important;
         height: auto !important;
         min-height: 36px !important;
+        max-height: none !important;
         white-space: nowrap !important;
         overflow: visible !important;
         border-radius: var(--zg-radius-sm) !important;
         padding: 7px 14px !important;
+        margin: 0 !important;
         color: var(--zg-text-muted) !important;
         font-size: 12.5px !important;
         font-weight: 500 !important;
-        line-height: 1.3 !important;
+        line-height: 1.35 !important;
         background: transparent !important;
         border: 1px solid transparent !important;
         transition: var(--zg-transition) !important;
     }
-    .stTabs [data-baseweb="tab"] p {
+    .stTabs [data-baseweb="tab"] > div,
+    .stTabs [data-baseweb="tab"] p,
+    [data-testid="stTabs"] [data-baseweb="tab"] > div,
+    [data-testid="stTabs"] [data-baseweb="tab"] p,
+    button[role="tab"] p {
         white-space: nowrap !important;
+        overflow: visible !important;
+        height: auto !important;
         margin: 0 !important;
         font-size: 12.5px !important;
-        line-height: 1.3 !important;
+        line-height: 1.35 !important;
     }
     .stTabs [data-baseweb="tab"]:hover {
         color: var(--zg-silver) !important;
@@ -28170,11 +28186,11 @@ BODY:
             st.markdown("<br>", unsafe_allow_html=True)
 
             gtm_sub_tabs = st.tabs([
-                '📧 1. Multilingual Gatekeeper-Bypass Email Templates',
-                '💼 2. LinkedIn Decision-Maker Finder & Outreach Desk',
-                '📄 3. 1-Page Scientific Clinical Whitepaper & Case Dossier',
-                '🗺️ 4. Entry Roadmap & Market Barrier Analysis for Selected Countries',
-                '🤝 5. Distributors & Decision-Maker Directory for Selected Countries'
+                '📧 1. Gatekeeper-Bypass Emails',
+                '💼 2. LinkedIn Decision-Makers',
+                '📄 3. Clinical Whitepaper',
+                '🗺️ 4. Market Entry Roadmap',
+                '🤝 5. Distributor Directory'
             ])
             # ------------------------------------------------------------------
             # SUB-TAB 1: ÇOK DİLLİ E-POSTA ŞABLONLARI
