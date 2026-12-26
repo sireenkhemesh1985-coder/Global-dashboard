@@ -56,6 +56,13 @@ from zeus_customer_behavior import (
     evaluate_market_segments_jtbd,
     generate_zeus_loss_aversion_and_voss_pack,
 )
+from zeus_media_pipeline import (
+    EDGE_TTS_VOICES,
+    get_media_stack_status,
+    synthesize_edge_tts,
+    analyze_video_source,
+    export_hyperframes_html,
+)
 from zeus_reel_studio import (
     ELEVENLABS_VOICES,
     ELEVENLABS_MODELS,
@@ -9284,10 +9291,25 @@ def render_social_media_hub():
                     f"VOICEOVER:\n{nw_vo_edit}\n\nSCENES:\n"
                     + "\n".join(f"[{s.get('timecode')}] {s.get('stage')} | Visual: {s.get('visual_direction')} | Zoom: {s.get('camera_zoom')} | Audio: {s.get('music_sfx')} | Line: {s.get('spoken_line')}" for s in scn.get("scenes", []))
                 )
-                act1, act2 = st.columns(2)
+                vc1, vc2 = st.columns(2)
+                with vc1:
+                    nw_tts_engine = st.selectbox(
+                        "Voiceover Engine:",
+                        ["EdgeTTS (FREE Neural — No API Key)", "ElevenLabs (API Key)", "Silent (Captions Only)"],
+                        key="nw_tts_engine_sel",
+                    )
+                with vc2:
+                    nw_edge_voice_lbl = st.selectbox(
+                        "EdgeTTS Neural Voice:",
+                        list(EDGE_TTS_VOICES.keys()),
+                        index=0 if nw_lang == "Turkish" else 2,
+                        key="nw_edge_voice_sel",
+                    )
+
+                act1, act2, act3 = st.columns(3)
                 with act1:
                     st.download_button(
-                        "Download Full Scenario (.TXT)",
+                        "Download Scenario (.TXT)",
                         data=scn_txt_export.encode("utf-8"),
                         file_name="zeus_creative_video_scenario.txt",
                         mime="text/plain",
@@ -9295,13 +9317,18 @@ def render_social_media_hub():
                         key="dl_nw_scenario_txt",
                     )
                 with act2:
-                    if st.button("Generate .MP4 Video From This Scenario Now", type="primary", use_container_width=True, key="btn_nw_render_mp4"):
-                        with st.spinner("Rendering your custom scenario into .MP4 video..."):
+                    if st.button("Generate .MP4 Video (EdgeTTS / ffmpeg)", type="primary", use_container_width=True, key="btn_nw_render_mp4"):
+                        with st.spinner("Synthesizing neural voiceover & rendering .MP4 via ffmpeg..."):
                             try:
-                                _el_k = st.session_state.get("custom_elevenlabs_key", os.environ.get("ELEVENLABS_API_KEY", ""))
                                 _mp3_b = None
-                                if _el_k:
-                                    _mp3_b, _tts_e = synthesize_elevenlabs_tts(nw_vo_edit, _el_k)
+                                if "EdgeTTS" in nw_tts_engine:
+                                    _mp3_b, _tts_e = synthesize_edge_tts(nw_vo_edit, voice=EDGE_TTS_VOICES[nw_edge_voice_lbl])
+                                    if _tts_e:
+                                        st.warning(f"EdgeTTS note: {_tts_e} (continuing with captioned video)")
+                                elif "ElevenLabs" in nw_tts_engine:
+                                    _el_k = st.session_state.get("custom_elevenlabs_key", os.environ.get("ELEVENLABS_API_KEY", ""))
+                                    if _el_k:
+                                        _mp3_b, _tts_e = synthesize_elevenlabs_tts(nw_vo_edit, _el_k)
                                 _aspect_nw = "9:16" if "9:16" in nw_plat else "16:9"
                                 _mp4_p, _mp3_p, _dur_p = render_zeus_reel_mp4(
                                     scenes=scn.get("scenes", []),
@@ -9312,6 +9339,17 @@ def render_social_media_hub():
                                 st.success(f"Video rendered ({round(_dur_p, 1)}s) — ready to preview and download below!")
                             except Exception as _r_err:
                                 st.error(f"Video render error (your scenario text is still ready above): {_r_err}")
+                with act3:
+                    _aspect_hf = "9:16" if "9:16" in nw_plat else "16:9"
+                    _hf_path, _hf_html = export_hyperframes_html(scn.get("scenes", []), aspect=_aspect_hf, title=scn.get("title", "ZEUS Video"))
+                    st.download_button(
+                        "Export HyperFrames (.HTML)",
+                        data=_hf_html.encode("utf-8"),
+                        file_name="zeus_hyperframes_composition.html",
+                        mime="text/html",
+                        use_container_width=True,
+                        key="dl_nw_hyperframes_html",
+                    )
 
                 if st.session_state.get("nw_rendered_mp4") and os.path.exists(st.session_state["nw_rendered_mp4"]):
                     _v_path = st.session_state["nw_rendered_mp4"]
@@ -9925,6 +9963,51 @@ ZEUS Bioscience Global Market Intelligence System (ZGMI)
         </div>
         """, unsafe_allow_html=True)
 
+        # Integrated Media Stack Status + Real Video Analyzer (yt-dlp + ffmpeg + Whisper)
+        _mstack = get_media_stack_status()
+        _stack_pills = " ".join([
+            f"<span style='font-family:Geist Mono,monospace;font-size:10.5px;padding:2px 8px;border-radius:4px;margin-right:4px;background:{'rgba(16,185,129,0.14)' if ok else 'rgba(239,68,68,0.14)'};color:{'#34D399' if ok else '#F87171'};border:1px solid {'#10B981' if ok else '#EF4444'};'>{k}: {'READY' if ok else 'MISSING'}</span>"
+            for k, ok in _mstack.items()
+        ])
+        st.markdown(f"<div style='margin-bottom:12px;'>{_stack_pills}</div>", unsafe_allow_html=True)
+
+        with st.expander("Real Video Analyzer (Paste YouTube/Instagram/TikTok URL via yt-dlp OR Upload .MP4 -> ffmpeg + Whisper Transcript)", expanded=True):
+            rv1, rv2 = st.columns([1.4, 1.0])
+            with rv1:
+                rv_url = st.text_input("Video URL (YouTube, Instagram, TikTok, X):", placeholder="https://www.youtube.com/watch?v=... or https://www.instagram.com/reel/...", key="vp_rv_url")
+            with rv2:
+                rv_file = st.file_uploader("Or Upload Your Video (.MP4 / .MOV / .WEBM):", type=["mp4", "mov", "webm"], key="vp_rv_file")
+            rv_whisper = st.checkbox("Transcribe spoken audio automatically with local Whisper", value=True, key="vp_rv_whisper")
+            if st.button("Analyze Real Video (Extract Duration, Resolution & Whisper Transcript)", type="primary", use_container_width=True, key="btn_vp_real_analyze"):
+                with st.spinner("Running yt-dlp / ffmpeg / Whisper on your video..."):
+                    _rv_res = analyze_video_source(
+                        video_url=rv_url,
+                        uploaded_bytes=rv_file.getvalue() if rv_file else None,
+                        uploaded_filename=rv_file.name if rv_file else "",
+                        run_whisper=rv_whisper,
+                    )
+                    st.session_state["vp_real_video_res"] = _rv_res
+                    if _rv_res.get("ok"):
+                        if _rv_res.get("transcript"):
+                            st.session_state["vp_single_script"] = _rv_res["transcript"]
+                        if _rv_res.get("duration_sec"):
+                            st.session_state["vp_dur_sec"] = max(5, int(round(_rv_res["duration_sec"])))
+
+            _rv_last = st.session_state.get("vp_real_video_res")
+            if _rv_last:
+                if _rv_last.get("ok"):
+                    rm1, rm2, rm3, rm4 = st.columns(4)
+                    rm1.metric("Source", _rv_last.get("source_type", "-"))
+                    rm2.metric("Real Duration", f"{_rv_last.get('duration_sec', 0)}s")
+                    rm3.metric("Resolution", _rv_last.get("resolution", "-"))
+                    rm4.metric("Whisper Segments", len(_rv_last.get("segments", [])))
+                    if _rv_last.get("transcript"):
+                        st.success(f"**Extracted Transcript loaded into Viral & Dopamine Analyzer below:** {_rv_last['transcript'][:280]}...")
+                    elif _rv_last.get("warning"):
+                        st.warning(_rv_last["warning"])
+                else:
+                    st.error(_rv_last.get("warning", "Video analysis failed."))
+
         vp_c1, vp_c2 = st.columns([1.15, 1.0])
         with vp_c1:
             vp_platform = st.selectbox(
@@ -9935,7 +10018,7 @@ ZEUS Bioscience Global Market Intelligence System (ZGMI)
             default_vp_script = REEL_PRESETS["TFF Rescue & 82.3% Fertilization (Electrical AOA)"]["voiceover"]
             vp_script = st.text_area(
                 "Video Voiceover Script / Caption / Hook to Score:",
-                value=default_vp_script,
+                value=st.session_state.get("vp_single_script", default_vp_script),
                 height=135,
                 key="vp_single_script"
             )
